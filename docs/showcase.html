@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Scenes for the README images. Rendered by scripts/render-docs.sh; pick one with #hero, #done… -->
+<link rel="stylesheet" href="../ui-design/shion-ui/shion-ui.css">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  /* Freeze pop-in animations so screenshots show the final state. */
+  .shion-bubble, .shion-thought, .shion-input-card, .shion-list, .shion-input-stack > * { animation: none !important; opacity: 1 !important; }
+
+  .scene { display: none; position: relative; overflow: hidden; font-family: var(--shion-font);
+    background:
+      radial-gradient(circle at 18% 20%, rgba(181,123,255,.22), transparent 45%),
+      radial-gradient(circle at 85% 90%, rgba(217,70,239,.16), transparent 40%),
+      linear-gradient(160deg, #2a1f45 0%, #17112a 60%, #110c1f 100%); }
+  .scene.on { display: block; }
+  /* faint pixel grid, like a desktop wallpaper */
+  .scene::before { content: ""; position: absolute; inset: 0; opacity: .07; pointer-events: none;
+    background-image: linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px);
+    background-size: 24px 24px; }
+
+  /* Shion docked on the right screen edge, like in the app */
+  .edge { position: absolute; right: 0; display: flex; align-items: flex-end; gap: 6px; }
+  .edge img.shion { display: block; image-rendering: pixelated; }
+
+  .title { position: absolute; left: 72px; top: 50%; transform: translateY(-50%); color: #F4EBFF; }
+  .title h1 { margin: 0 0 14px; font-size: 76px; font-weight: 400; letter-spacing: 2px; color: #F4EBFF;
+    text-shadow: 4px 4px 0 #160E24; }
+  .title p { margin: 0; font-size: 22px; line-height: 1.5; color: #E9D5FF; max-width: 560px; }
+  .title .chips { margin-top: 22px; display: flex; gap: 10px; }
+  .title .chip { font-size: 15px; padding: 5px 10px; background: #160E24; color: #F2C14E; border: 3px solid #7B3FE4; }
+
+  .states { display: none; padding: 28px 36px; gap: 28px; }
+  .states.on { display: flex; }
+  .states figure { margin: 0; text-align: center; color: #E9D5FF; font-size: 16px; }
+  .states img { display: block; width: 150px; height: 150px; image-rendering: pixelated; }
+</style>
+</head>
+<body>
+
+<!-- Hero: Shion waving at the screen edge -->
+<section class="scene" id="hero" style="width:1280px;height:520px">
+  <div class="title">
+    <h1>Shion</h1>
+    <p>A tiny pixel-art desktop mascot that keeps an eye on your Claude sessions.</p>
+    <div class="chips"><span class="chip">Claude Code</span><span class="chip">Claude app</span><span class="chip">macOS</span></div>
+  </div>
+  <div class="edge" style="bottom:70px">
+    <div class="shion-bubble tail-right is-multi" role="status">
+      <div class="shion-bubble__head"><span class="shion-icon is-done"></span><strong class="shion-bubble__title"><span class="shion-bubble__count">2</span> oturum bitti</strong></div>
+      <ul class="shion-bubble__names"><li class="shion-bubble__name"><span class="shion-tag" data-source="CODE">CODE</span><span>checkout-page-fix</span></li><li class="shion-bubble__name"><span class="shion-tag" data-source="CLAUDE">CLAUDE</span><span>Quarterly report draft</span></li></ul>
+    </div>
+    <img class="shion" src="../design/done.svg" width="300" height="300" alt="">
+  </div>
+</section>
+
+<!-- Done bubble -->
+<section class="scene" id="done" style="width:640px;height:300px">
+  <div class="edge" style="bottom:40px">
+    <div class="shion-bubble tail-right" role="status">
+      <div class="shion-bubble__head"><span class="shion-icon is-done"></span><strong class="shion-bubble__title">Bitti!</strong></div>
+      <ul class="shion-bubble__names"><li class="shion-bubble__name"><span class="shion-tag" data-source="CODE">CODE</span><span>checkout-page-fix</span></li></ul>
+    </div>
+    <img class="shion" src="../design/done.svg" width="220" height="220" alt="">
+  </div>
+</section>
+
+<!-- Input card -->
+<section class="scene" id="input" style="width:640px;height:360px">
+  <div class="edge" style="bottom:40px">
+    <section class="shion-input-card is-permission">
+      <div class="shion-input-card__head"><span class="shion-icon is-waiting"></span><span class="shion-tag" data-source="CODE">CODE</span>
+        <h2 class="shion-input-card__title">api-server</h2>
+        <button class="shion-input-card__close" type="button">✕</button></div>
+      <p class="shion-input-card__question">Run the build and check the output.</p>
+      <p class="shion-input-card__label">Bash izni:</p>
+      <pre class="shion-input-card__command"><code>npm run build</code></pre>
+      <div class="shion-input-card__actions"><a class="shion-btn">Oturuma git ▸</a></div>
+    </section>
+    <img class="shion" src="../design/needs-input.svg" width="220" height="220" alt="">
+  </div>
+</section>
+
+<!-- Thought bubble -->
+<section class="scene" id="thought" style="width:640px;height:300px">
+  <div class="edge" style="bottom:40px">
+    <div class="shion-thought tail-right" role="status">
+      <div class="shion-thought__head"><span class="shion-icon is-working"></span><span class="shion-thought__title">Çalışıyorum…</span></div>
+      <ul class="shion-thought__names"><li class="shion-thought__name"><span class="shion-tag" data-source="CODE">CODE</span><span>api-server</span></li><li class="shion-thought__name"><span class="shion-tag" data-source="CLAUDE">CLAUDE</span><span>Landing page mockups</span></li></ul>
+    </div>
+    <img class="shion" src="../design/working.svg" width="220" height="220" alt="">
+  </div>
+</section>
+
+<!-- Session list -->
+<section class="scene" id="list" style="width:640px;height:440px">
+  <div class="edge" style="bottom:40px">
+    <nav class="shion-list">
+      <header class="shion-list__header"><h2 class="shion-list__heading">Oturumlar</h2><span class="shion-list__total">5 oturum</span></header>
+      <div class="shion-list__body">
+        <section class="shion-list__group is-waiting"><h3 class="shion-list__group-title"><span class="shion-icon is-waiting"></span><span class="shion-list__group-label">Senden bekliyor</span><span class="shion-list__group-count">1</span></h3>
+          <ul class="shion-list__rows"><li><a class="shion-list__row"><span class="shion-icon is-waiting"></span><span class="shion-tag" data-source="CODE">CODE</span><span class="shion-list__name">api-server</span><time class="shion-list__time">şimdi</time></a></li></ul></section>
+        <section class="shion-list__group is-working"><h3 class="shion-list__group-title"><span class="shion-icon is-working"></span><span class="shion-list__group-label">Çalışıyor</span><span class="shion-list__group-count">2</span></h3>
+          <ul class="shion-list__rows"><li><a class="shion-list__row is-hover"><span class="shion-icon is-working"></span><span class="shion-tag" data-source="CLAUDE">CLAUDE</span><span class="shion-list__name">Landing page mockups</span><time class="shion-list__time">2 dk önce</time></a></li><li><a class="shion-list__row"><span class="shion-icon is-working"></span><span class="shion-tag" data-source="CODE">CODE</span><span class="shion-list__name">docs-site</span><time class="shion-list__time">şimdi</time></a></li></ul></section>
+        <section class="shion-list__group is-done"><h3 class="shion-list__group-title"><span class="shion-icon is-done"></span><span class="shion-list__group-label">Bitti</span><span class="shion-list__group-count">2</span></h3>
+          <ul class="shion-list__rows"><li><a class="shion-list__row"><span class="shion-icon is-done"></span><span class="shion-tag" data-source="CODE">CODE</span><span class="shion-list__name">checkout-page-fix</span><time class="shion-list__time">5 dk önce</time></a></li><li><a class="shion-list__row"><span class="shion-icon is-error"></span><span class="shion-tag" data-source="CLAUDE">CLAUDE</span><span class="shion-list__name">Data migration plan</span><time class="shion-list__time">1 sa önce</time></a></li></ul></section>
+      </div>
+    </nav>
+    <img class="shion" src="../design/idle.svg" width="220" height="220" alt="">
+  </div>
+</section>
+
+<script>
+  const id = (location.hash || '#hero').slice(1);
+  document.getElementById(id).classList.add('on');
+</script>
+</body>
+</html>

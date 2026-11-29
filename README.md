@@ -1,127 +1,169 @@
-# Shion
+<p align="center">
+  <img src="docs/images/hero.png" alt="Shion waving from the edge of the screen next to a bubble saying two sessions finished" width="100%">
+</p>
 
-Shion, ekranının kenarında duran piksel art bir masaüstü maskotu. Claude oturumlarını takip eder. Bir iş bitince dışarı çıkıp el sallar, senden bir şey beklediğinde el kaldırır, bir şeyler ters gidince üzülür. Claude'u kullanmadığın zamanlarda kenara saklanır ve neredeyse hiç yer kaplamaz.
+<p align="center">
+  <b>A tiny pixel-art desktop mascot that keeps an eye on your Claude sessions.</b><br>
+  She hides at the edge of your screen, pops out to wave when a task is done,<br>
+  and raises her hand when Claude needs you.
+</p>
 
-Takip ettiği oturumlar:
+<p align="center">
+  <img src="https://img.shields.io/badge/macOS-14%2B-7B3FE4?style=flat-square" alt="macOS 14+">
+  <img src="https://img.shields.io/badge/Swift-native-F2643B?style=flat-square" alt="Swift">
+  <img src="https://img.shields.io/badge/Claude_Code-hooks-D946EF?style=flat-square" alt="Claude Code hooks">
+  <img src="https://img.shields.io/badge/license-MIT-3FCF9A?style=flat-square" alt="MIT license">
+</p>
 
-- **Claude Code**: terminalde ya da Claude masaüstü uygulamasının Code sekmesinde çalışan oturumlar
-- **Claude masaüstü uygulaması**: sohbetler, Cowork ve Design oturumları
+<p align="center">
+  <a href="#install">Install</a> ·
+  <a href="#what-she-does">What she does</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#faq">FAQ</a>
+</p>
 
-## Özellikler
+---
 
-- **Bitti balonu:** Bir oturum bitince Shion el sallar ve yanında "Bitti!" balonunda hangi oturumun bittiğini söyler.
-- **Girdi kartı:** Claude senden bir şey sorduğunda ya da izin istediğinde (ör. `Bash: npm run build`) kart açılır. Kart, sen kapatana ya da cevap verene kadar ekranda kalır. "Oturuma git" butonu ilgili terminale ya da sohbete götürür.
-- **Düşünce balonu:** Fareyle Shion'un üstüne gelince hangi oturumların çalıştığını gösterir.
-- **Oturum listesi:** Shion'a tıklayınca oturumlar "Senden bekliyor / Çalışıyor / Bitti / Boşta" başlıklarıyla gruplu listelenir.
-- **Konum:** Sürükleyip sol ya da sağ kenara bırakırsan oraya yapışır ve saklanır. Ekranın herhangi bir yerine bırakırsan orada durur. Birden fazla monitör desteklenir.
-- **Gizleme:** Üstüne gelince çıkan ✕ ile Shion'u gizleyebilirsin. Claude'da yeni bir iş başladığında ya da bir şey bittiğinde kendiliğinden geri gelir.
-- **Ayarlar:** Menü çubuğundaki ✦ ikonundan ses efektleri, boyut (80 / 120 / 160 px), konumu sıfırlama ve girişte başlatma ayarlarına ulaşabilirsin.
+## Meet Shion
 
-## Gereksinimler
+| <img src="design/peek.svg" width="110"> | <img src="design/working.svg" width="110"> | <img src="design/done.svg" width="110"> | <img src="design/needs-input.svg" width="110"> | <img src="design/error.svg" width="110"> |
+|:---:|:---:|:---:|:---:|:---:|
+| **Peeking**<br><sub>nothing going on</sub> | **Working**<br><sub>Claude is busy</sub> | **Done!**<br><sub>a session finished</sub> | **Needs you**<br><sub>a question or permission</sub> | **Oops**<br><sub>something failed</sub> |
 
-- macOS 14 (Sonoma) veya üstü
-- Xcode Command Line Tools: `xcode-select --install`. Xcode'un kendisi gerekmez.
-- Claude Code ve/veya Claude masaüstü uygulaması
+She follows both worlds at once:
 
-## Kurulum
+- **Claude Code**: sessions in your terminal and in the Code tab of the Claude app
+- **Claude app**: chats, Cowork and Design sessions
+
+## What she does
+
+<table>
+<tr>
+<td width="50%"><img src="docs/images/done.png" alt="Done bubble"></td>
+<td width="50%"><img src="docs/images/input.png" alt="Input card"></td>
+</tr>
+<tr>
+<td><b>Tells you what finished.</b><br>When a session is done she waves and names it in a speech bubble.</td>
+<td><b>Waits with you.</b><br>Questions and permission requests stay on screen until you answer or dismiss them. <i>Go to session</i> jumps straight to the right terminal or chat.</td>
+</tr>
+<tr>
+<td><img src="docs/images/thought.png" alt="Thought bubble"></td>
+<td><img src="docs/images/list.png" alt="Session list"></td>
+</tr>
+<tr>
+<td><b>Thinks out loud.</b><br>Hover over her to see which sessions are still running.</td>
+<td><b>Keeps the list.</b><br>Click her for every session, grouped by what needs your attention.</td>
+</tr>
+</table>
+
+**Also:** drag her to the left or right edge to dock, or drop her anywhere to keep her there · multi-monitor · sound effects · three sizes · hide her with the ✕ and she comes back when Claude has news.
+
+> [!NOTE]
+> The interface text is in Turkish for now.
+
+## Install
+
+You need macOS 14 or later and Apple's free command line tools (`xcode-select --install`).
 
 ```bash
-git clone https://github.com/<kullanıcı-adı>/shion-session-tracker.git
-cd shion-session-tracker
+git clone https://github.com/GuldenizBektas/shion.git
+cd shion
 ./install.sh
 ```
 
-`install.sh` şunları yapar:
+That builds the app into `~/Applications/Shion.app`, connects Claude Code and starts Shion.
 
-1. Uygulamayı derler ve `~/Applications/Shion.app` konumuna kurar.
-2. Claude Code hook'unu `~/.shion/shion-hook.sh` konumuna kopyalar ve `~/.claude/settings.json` dosyasına ekler. Dosyayı değiştirmeden önce `settings.json.shion-backup-<tarih>` adıyla yedek alır. Senin mevcut hook'larına dokunmaz.
-3. Shion'u başlatır.
+**One permission:** to follow the Claude app too, open **System Settings → Privacy & Security → Accessibility** and turn on **Shion**. Claude Code sessions work without it.
 
-### Erişilebilirlik izni
+<details>
+<summary><b>Keep the permission across updates (optional)</b></summary>
 
-Claude masaüstü uygulamasını takip etmek için Shion'un Erişilebilirlik iznine ihtiyacı var:
-**Sistem Ayarları → Gizlilik ve Güvenlik → Erişilebilirlik → Shion'u aç**.
-Terminaldeki Claude Code oturumları bu izin olmadan da çalışır.
-
-### (İsteğe bağlı) Güncellemelerde iznin korunması
-
-Varsayılan olarak uygulama ad-hoc imzalanır. Bu durumda macOS her yeni derlemeyi farklı bir uygulama sanar ve Erişilebilirlik iznini yeniden ister. Bunu önlemek için bir kerelik şu komutu çalıştır:
+By default every build is signed ad-hoc, so macOS treats each update as a new app and asks for Accessibility again. Create a local signing certificate once to avoid that:
 
 ```bash
 ./scripts/setup-signing.sh
 ./install.sh
 ```
 
-Bu komut, anahtar zincirinde sadece bu Mac'te geçerli olan yerel bir imza sertifikası oluşturur. İlk derlemede macOS, codesign'ın bu anahtarı kullanıp kullanamayacağını sorar. Giriş parolanı yazıp **Her Zaman İzin Ver**'e bas.
+On the first build macOS asks whether `codesign` may use the new key. Enter your login password and choose **Always Allow**. The certificate only exists on your Mac.
+</details>
 
-## Güncelleme
+**Update:** `git pull && ./install.sh`  
+**Uninstall:** `./install.sh --uninstall` (removes the app, its hooks and `~/.shion`)
+
+### Tips for the Claude app
+
+- **Keep the sidebar open.** That's where Shion reads every chat's status, including *Awaiting input*. With the sidebar closed she only sees the chat that is open.
+- **Turn on Claude's notifications** (System Settings → Notifications → Claude). In the background, Claude's window updates late, but its notifications arrive on time and Shion reads them too.
+
+## How it works
+
+Everything stays on your Mac. Shion never sends anything anywhere.
+
+```
+Claude Code ──hooks──▶ ~/.shion/shion-hook.sh ──unix socket──┐
+Claude app  ──Accessibility (sidebar labels, Stop button)────┼──▶ Shion
+Claude      ──notification banners───────────────────────────┘
+```
+
+- **Claude Code** reports through official [hooks](https://docs.claude.com/en/docs/claude-code/hooks). `install.sh` adds them to `~/.claude/settings.json` next to any hooks you already have, after saving a backup.
+- **The Claude app** has no API, so Shion reads button labels through the macOS Accessibility API: session names and states in the sidebar, and the *Stop response* button. It does not read your messages.
+- **Notification banners** from the Claude app are read the same way, and only those.
+
+## FAQ
+
+<details>
+<summary><b>Is this made by Anthropic?</b></summary>
+
+No. Shion is an independent project and isn't affiliated with or endorsed by Anthropic.
+</details>
+
+<details>
+<summary><b>Why does the Claude app tracking sometimes miss things?</b></summary>
+
+It depends on the Claude app's English interface labels (*Running*, *Stop response*, *Awaiting input*). If Claude changes them or runs in another language, that part may stop working until Shion is updated. Claude Code tracking uses official hooks and isn't affected.
+
+Also:
+- If the Claude window is closed, chats can't be followed.
+- A session that scrolls out of the sidebar, or sits in a collapsed project, counts as idle after 15 seconds.
+</details>
+
+<details>
+<summary><b>Can she sit on the top or bottom edge?</b></summary>
+
+She docks on the left or right edge, since she's drawn to lean out from the side. You can drop her anywhere else, including the bottom of the screen, and she stays there.
+</details>
+
+<details>
+<summary><b>Something looks wrong. How do I debug it?</b></summary>
+
+Diagnostics are off by default. Turn them on, restart Shion and check `~/.shion/debug.log`:
 
 ```bash
-git pull
-./install.sh
+defaults write com.shion.mascot debugLog -bool true    # on
+defaults delete com.shion.mascot debugLog              # off
 ```
 
-## En iyi sonuç için
+The log contains session titles, so look through it before sharing.
+</details>
 
-- **Claude'da kenar çubuğunu açık tut.** Shion tüm sohbetleri ve Cowork oturumlarını, "girdi bekliyor" durumu dahil, kenar çubuğundaki etiketlerden okur. Kenar çubuğu kapalıyken sadece o an açık olan sohbeti görebilir.
-- **Claude'un bildirimlerini aç** (Sistem Ayarları → Bildirimler → Claude, stil "Afiş" ya da "Uyarılar"). Claude penceresi arka plandayken arayüzü geç güncellenir, ama bildirimleri zamanında gelir ve Shion onları da okur.
-
-## Nasıl çalışır, ne okur?
-
-Her şey bilgisayarında, yerel olarak çalışır. Shion hiçbir yere veri göndermez.
-
-| Kaynak | Yöntem | Ne okunur |
-|---|---|---|
-| Claude Code | Resmi [hook'lar](https://docs.claude.com/en/docs/claude-code/hooks), yerel bir Unix soketi üzerinden (`~/.shion/shion.sock`) | Olay türü, oturum kimliği, proje klasörü. İzin isteklerinde komut, sorularda soru metni |
-| Claude masaüstü | macOS Erişilebilirlik API'si | Sadece buton etiketleri: kenar çubuğundaki oturum adları ve durumları (`Running`, `Awaiting input`…), `Stop response` butonu. Mesaj içerikleri okunmaz |
-| Claude bildirimleri | macOS Erişilebilirlik API'si ile bildirim balonları | Sadece Claude uygulamasının gönderdiği bildirimler |
-
-## Bilinen sınırlar
-
-- Masaüstü uygulaması takibi, Claude arayüzündeki **İngilizce** etiketlere dayanır. Claude bu etiketleri bir güncellemede değiştirirse ya da arayüz başka bir dilde kullanılıyorsa bu kısım çalışmayabilir. Claude Code takibi resmi hook'larla yapıldığı için bu durumdan etkilenmez.
-- Claude penceresi tamamen kapalıysa masaüstü oturumları takip edilemez.
-- Kenar çubuğunda görünmeyen (kaydırılmış ya da kapalı bir proje grubundaki) bir oturum 15 saniye sonra "boşta" sayılır.
-- Sadece sol ve sağ kenara yapışma desteklenir. Karakter yandan çıkacak şekilde çizildi.
-
-## Kaldırma
-
-```bash
-./install.sh --uninstall       # uygulama, hook'lar ve ~/.shion silinir
-./install.sh --remove-hooks    # sadece Claude Code hook'ları kaldırılır
-```
-
-Sonra istersen Shion'u Erişilebilirlik listesinden de kaldırabilirsin.
-
-## Sorun giderme
-
-Teşhis kaydı varsayılan olarak kapalıdır. Açmak için:
-
-```bash
-defaults write com.shion.mascot debugLog -bool true
-```
-
-Shion'u yeniden başlattıktan sonra kayıtlar `~/.shion/debug.log` dosyasına yazılır. Bu kayıtlar oturum adlarını içerir, paylaşmadan önce göz at. Kapatmak için:
-
-```bash
-defaults delete com.shion.mascot debugLog
-```
-
-## Proje yapısı
+<details>
+<summary><b>What's in this repo?</b></summary>
 
 ```
-Sources/Shion/       Swift kaynak kodu (AppKit + WebKit)
-Resources/           Info.plist, karakter oynatıcısı (index.html), arayüz (ui/ui.html), hook script'i
-design/              Shion'un durum animasyonları (SVG)
-ui-design/shion-ui/  Balon, kart ve liste tasarımları (HTML/CSS) ve font
-build.sh             Derleme
-install.sh           Kurulum, güncelleme, kaldırma
-scripts/             İsteğe bağlı yardımcı script'ler
+Sources/Shion/       Swift app (AppKit + WebKit)
+Resources/           Info.plist, character player, UI renderer, Claude Code hook
+design/              Shion's animated states (SVG)
+ui-design/shion-ui/  Bubbles, cards and list (HTML/CSS) + font
+docs/                README images and the page they're rendered from
+scripts/             Signing setup, README image rendering
+build.sh             Build
+install.sh           Install, update, uninstall
 ```
+</details>
 
-## Lisans
+## License
 
-Kod [MIT lisansı](LICENSE) ile dağıtılır. Shion karakteri ve çizimleri (`design/`, `ui-design/shion-ui/shion/`) MIT lisansına dahil değildir. Tüm hakları sahibine aittir.
+The code is [MIT](LICENSE). **The Shion character and her artwork** (`design/`, `ui-design/shion-ui/shion/`, `docs/images/`) are not covered by the MIT license; all rights reserved.
 
-Arayüzde kullanılan [GNU Unifont](https://unifoundry.com/unifont/) fontu SIL Open Font License ile dağıtılır (`ui-design/shion-ui/fonts/OFL.txt`).
-
-Shion bağımsız bir projedir. Anthropic ile bir bağlantısı yoktur ve Anthropic tarafından desteklenmemektedir.
+The UI font is a subset of [GNU Unifont](https://unifoundry.com/unifont/), under the SIL Open Font License.
