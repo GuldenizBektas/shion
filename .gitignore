@@ -1,0 +1,8 @@
+# Build output
+build/
+
+# Local experiments and source archives (their contents live in design/ and ui-design/)
+probe/
+*.zip
+
+.DS_Store

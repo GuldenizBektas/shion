@@ -1,0 +1,1890 @@
+/* ==========================================================================
+   shion-ui.css — Shion masaüstü maskotu için piksel arayüz parçaları
+   Sadece CSS. JS, CDN ya da harici görsel yok.
+   Kökler: .shion-bubble · .shion-thought · .shion-input-card · .shion-list
+   Varyantlar: .tail-left / .tail-right · .is-error · .is-permission
+   ========================================================================== */
+
+@font-face {
+  font-family: "Unifont";
+  src: url("fonts/unifont-tr.woff") format("woff");
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+
+:root {
+  /* piksel birimi: tüm konturlar, köşeler, gölgeler bunun katı */
+  --px: 3px;
+  --shion-icon-px: 2px;        /* ikon pikseli: 9×9 rozet = 18 px */
+
+  /* karakter paleti */
+  --shion-ink: #160E24;          /* kontur */
+  --shion-ground: #2B1A4A;       /* koyu panel zemini */
+  --shion-dark: #1E1530;         /* daha koyu zemin, kod bloğu */
+  --shion-purple: #7B3FE4;
+  --shion-purple-d: #5A2BB0;
+  --shion-purple-m: #6A3FB5;
+  --shion-lilac: #B57BFF;
+  --shion-lavender: #E9D5FF;
+  --shion-gold: #F2C14E;
+  --shion-skin: #F6D2B8;
+
+  /* durum renkleri (karakterdeki orb renkleri) */
+  --shion-working: #D946EF;
+  --shion-waiting: #F2643B;
+  --shion-done: #3FCF9A;
+  --shion-idle: #E9D5FF;
+  --shion-error: #E8365D;
+
+  /* açık balon zeminleri */
+  --shion-paper: #F4EBFF;
+  --shion-paper-error: #FFE2E8;
+
+  /* sert gölge */
+  --shion-shadow: rgba(22, 14, 36, 0.55);
+
+  /* yazı */
+  --shion-font: "Unifont", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --shion-fs: 16px;              /* Unifont 16 px'te birebir piksel */
+  --shion-lh: 18px;
+}
+
+/* ---------- ortak piksel kutu ---------- */
+.shion-bubble,
+.shion-thought,
+.shion-input-card,
+.shion-list {
+  position: relative;
+  box-sizing: border-box;
+  font-family: var(--shion-font);
+  font-size: var(--shion-fs);
+  line-height: var(--shion-lh);
+  -webkit-font-smoothing: none;
+  -moz-osx-font-smoothing: grayscale;
+  font-smooth: never;
+  text-rendering: optimizeSpeed;
+  /* 1 birim kontur, basamaklı köşe + basamaklı sert gölge */
+  box-shadow:
+    calc(var(--px) * -1) 0 0 0 var(--shion-ink),
+    var(--px) 0 0 0 var(--shion-ink),
+    0 calc(var(--px) * -1) 0 0 var(--shion-ink),
+    0 var(--px) 0 0 var(--shion-ink),
+    calc(var(--px) * 2) calc(var(--px) * 2) 0 0 var(--shion-shadow);
+  animation: shion-pop 150ms steps(3, end) both;
+}
+
+/* koyu paneller: iç kenarda lila bir halka → koyu masaüstünde de seçilir */
+.shion-input-card,
+.shion-list {
+  background: var(--shion-ground);
+  color: var(--shion-lavender);
+  box-shadow:
+    inset 0 0 0 var(--px) var(--shion-purple-m),
+    calc(var(--px) * -1) 0 0 0 var(--shion-ink),
+    var(--px) 0 0 0 var(--shion-ink),
+    0 calc(var(--px) * -1) 0 0 var(--shion-ink),
+    0 var(--px) 0 0 var(--shion-ink),
+    calc(var(--px) * 2) calc(var(--px) * 2) 0 0 var(--shion-shadow);
+}
+
+@keyframes shion-pop {
+  0%   { opacity: 0; transform: translateY(calc(var(--px) * 2)); }
+  34%  { opacity: 0.6; transform: translateY(var(--px)); }
+  67%, 100% { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- etiket (CODE / CLAUDE) ---------- */
+.shion-tag {
+  display: inline-block;
+  flex: none;
+  padding: 0 var(--px);
+  font-size: var(--shion-fs);
+  line-height: var(--shion-lh);
+  text-transform: uppercase;
+  background: var(--shion-ink);
+  color: var(--shion-gold);
+}
+.shion-tag[data-source="CLAUDE" i] {
+  background: var(--shion-purple);
+  color: #FFFFFF;
+}
+
+/* ---------- durum ikonları (9×9 piksel rozet) ----------
+   <span class="shion-icon is-waiting|is-working|is-done|is-error|is-idle"></span> */
+.shion-icon {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: calc(var(--shion-icon-px) * 9);
+  height: calc(var(--shion-icon-px) * 9);
+  vertical-align: middle;
+}
+.shion-icon.is-waiting { --shion-state: var(--shion-waiting); }
+.shion-icon.is-working { --shion-state: var(--shion-working); animation: shion-flip 1.2s steps(1, end) infinite; }
+.shion-icon.is-done    { --shion-state: var(--shion-done); }
+.shion-icon.is-error   { --shion-state: var(--shion-error); }
+.shion-icon.is-idle    { --shion-state: var(--shion-idle); }
+@keyframes shion-flip { 0% { transform: rotate(0deg); } 50% { transform: rotate(180deg); } }
+
+/* ---------- 1) + 2) KONUŞMA BALONU ---------- */
+.shion-bubble {
+  --shion-fill: var(--shion-paper);
+  display: inline-flex;
+  flex-direction: column;
+  gap: var(--px);
+  min-width: 180px;
+  max-width: 260px;
+  padding: calc(var(--px) * 3) calc(var(--px) * 4);
+  background: var(--shion-fill);
+  color: var(--shion-ink);
+}
+.shion-bubble.is-error { --shion-fill: var(--shion-paper-error); }
+
+.shion-bubble__head {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--px) * 2);
+}
+.shion-bubble__title {
+  flex: 1;
+  min-width: 0;
+  font-weight: 400;
+  font-size: 32px;            /* 2× Unifont: hâlâ piksel net */
+  line-height: 32px;
+  white-space: nowrap;
+}
+.shion-bubble.is-error .shion-bubble__title { font-size: var(--shion-fs); line-height: var(--shion-lh); }
+.shion-bubble__count { color: var(--shion-purple-d); font-size: 32px; line-height: 32px; }
+/* çoklu: "3 oturum bitti" → sayı büyük, metin normal */
+.shion-bubble.is-multi .shion-bubble__title,
+.shion-bubble__title:has(.shion-bubble__count) { font-size: var(--shion-fs); line-height: 32px; }
+
+.shion-bubble__names {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.shion-bubble__name,
+.shion-thought__name {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--px) * 2);
+  min-width: 0;
+}
+.shion-bubble__name > span:last-child,
+.shion-thought__name > span:last-child {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.shion-more {
+  align-self: flex-start;
+  padding: 0 var(--px);
+  color: var(--shion-ink);
+  background: var(--shion-lilac);
+}
+
+/* ---------- 3) DÜŞÜNCE BALONU ----------
+   Sabit genişlik (240 px = 80 birim) → bulut tümsekleri birebir oturur. */
+.shion-thought {
+  --shion-fill: var(--shion-paper);
+  display: flex;
+  flex-direction: column;
+  gap: var(--px);
+  width: 240px;
+  margin: calc(var(--px) * 4) 0 calc(var(--px) * 4);
+  padding: calc(var(--px) * 2) calc(var(--px) * 4) calc(var(--px) * 3);
+  background: var(--shion-fill);
+  color: var(--shion-ink);
+}
+.shion-thought__head {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--px) * 2);
+}
+.shion-thought__title { flex: 1; }
+.shion-thought__names { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
+
+/* ---------- 4) GİRDİ KARTI ---------- */
+.shion-input-card {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--px) * 3);
+  width: 300px;
+  padding: calc(var(--px) * 4);
+}
+.shion-input-card__head {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--px) * 2);
+}
+.shion-input-card__title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--shion-fs);
+  font-weight: 400;
+  color: #FFFFFF;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.shion-input-card__close {
+  flex: none;
+  width: calc(var(--px) * 10);
+  height: calc(var(--px) * 10);
+  display: grid;
+  place-items: center;
+  margin: calc(var(--px) * -1) calc(var(--px) * -1) calc(var(--px) * -1) 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--shion-lilac);
+  font: inherit;
+  cursor: pointer;
+}
+.shion-input-card__close:hover { background: var(--shion-purple-d); color: #FFFFFF; }
+.shion-input-card__close:focus-visible,
+.shion-btn:focus-visible,
+.shion-list__row:focus-visible {
+  outline: var(--px) solid var(--shion-gold);
+  outline-offset: var(--px);
+}
+.shion-input-card__question {
+  margin: 0;
+  color: var(--shion-lavender);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 6;       /* en fazla 6 satır */
+  line-clamp: 6;
+  overflow: hidden;
+}
+.shion-input-card__label {
+  margin: 0;
+  color: var(--shion-gold);
+}
+.shion-input-card__command {
+  margin: 0;
+  padding: calc(var(--px) * 2) calc(var(--px) * 3);
+  background: var(--shion-dark);
+  color: var(--shion-lavender);
+  box-shadow: inset var(--px) var(--px) 0 0 var(--shion-ink);
+  font: inherit;
+  white-space: pre-wrap;
+  word-break: break-all;
+  max-height: calc(var(--shion-lh) * 4 + var(--px) * 4);
+  overflow: auto;
+}
+.shion-input-card__command::before { content: "$ "; color: var(--shion-done); }
+.shion-input-card.is-permission .shion-input-card__question { -webkit-line-clamp: 3; line-clamp: 3; }
+
+/* piksel buton */
+.shion-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--px) * 2);
+  min-height: 36px;
+  padding: 0 calc(var(--px) * 4);
+  border: 0;
+  font: inherit;
+  color: #FFFFFF;
+  background: var(--shion-purple);
+  cursor: pointer;
+  text-decoration: none;
+  box-shadow:
+    inset var(--px) var(--px) 0 0 var(--shion-lilac),
+    inset calc(var(--px) * -1) calc(var(--px) * -1) 0 0 var(--shion-purple-d),
+    calc(var(--px) * -1) 0 0 0 var(--shion-ink),
+    var(--px) 0 0 0 var(--shion-ink),
+    0 calc(var(--px) * -1) 0 0 var(--shion-ink),
+    0 var(--px) 0 0 var(--shion-ink),
+    calc(var(--px) * 2) calc(var(--px) * 2) 0 0 var(--shion-ink);
+}
+.shion-btn:hover { background: #8E55F0; }
+.shion-btn:active {
+  transform: translate(var(--px), var(--px));
+  box-shadow:
+    inset var(--px) var(--px) 0 0 var(--shion-purple-d),
+    calc(var(--px) * -1) 0 0 0 var(--shion-ink),
+    var(--px) 0 0 0 var(--shion-ink),
+    0 calc(var(--px) * -1) 0 0 var(--shion-ink),
+    0 var(--px) 0 0 var(--shion-ink),
+    var(--px) var(--px) 0 0 var(--shion-ink);
+}
+.shion-input-card__actions { display: flex; justify-content: flex-end; padding: 0 var(--px) var(--px) 0; }
+
+/* yığın: <div class="shion-input-stack"> içinde 2-3 kart; ilki önde.
+   Arkadakiler alttan birer şerit olarak görünür, en fazla 3 kart. */
+.shion-input-stack {
+  display: grid;
+  width: 300px;
+  padding-bottom: calc(var(--px) * 8);
+  isolation: isolate;
+}
+.shion-input-stack > .shion-input-card { grid-area: 1 / 1; }
+.shion-input-stack > .shion-input-card:nth-child(1) { z-index: 3; }
+.shion-input-stack > .shion-input-card:nth-child(2) {
+  z-index: 2;
+  margin: 0 calc(var(--px) * 3);
+  transform: translateY(calc(var(--px) * 4));
+  background: var(--shion-dark);
+  animation-delay: 50ms;
+}
+.shion-input-stack > .shion-input-card:nth-child(3) {
+  z-index: 1;
+  margin: 0 calc(var(--px) * 6);
+  transform: translateY(calc(var(--px) * 8));
+  background: var(--shion-dark);
+  animation-delay: 100ms;
+}
+.shion-input-stack > .shion-input-card:nth-child(n+2) > * { visibility: hidden; }
+.shion-input-stack > .shion-input-card:nth-child(n+4) { display: none; }
+.shion-input-stack > .shion-input-card:nth-child(n+2) { animation-name: shion-pop-stack; }
+@keyframes shion-pop-stack { 0% { opacity: 0; } 100% { opacity: 1; } }
+.shion-stack-count {
+  flex: none;
+  padding: 0 var(--px);
+  background: var(--shion-waiting);
+  color: var(--shion-ink);
+}
+
+/* ---------- 5) OTURUM LİSTESİ PANELİ ---------- */
+.shion-list {
+  display: flex;
+  flex-direction: column;
+  width: 300px;
+  padding: calc(var(--px) * 3) var(--px) calc(var(--px) * 2);
+}
+.shion-list__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--px) * 2);
+  padding: 0 calc(var(--px) * 3) calc(var(--px) * 2);
+  box-shadow: 0 var(--px) 0 0 var(--shion-dark);
+  margin-bottom: calc(var(--px) * 2);
+}
+.shion-list__heading { margin: 0; font-size: var(--shion-fs); font-weight: 400; color: #FFFFFF; }
+.shion-list__total { color: var(--shion-lilac); }
+
+.shion-list__body {
+  max-height: 408px;            /* ~8 satır + 4 grup başlığı, sonra kaydırma */
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 calc(var(--px) * 2);
+  scrollbar-width: thin;
+  scrollbar-color: var(--shion-purple) var(--shion-dark);
+}
+.shion-list__body::-webkit-scrollbar { width: calc(var(--px) * 3); }
+.shion-list__body::-webkit-scrollbar-track { background: var(--shion-dark); }
+.shion-list__body::-webkit-scrollbar-thumb { background: var(--shion-purple); box-shadow: inset var(--px) 0 0 0 var(--shion-lilac); }
+
+.shion-list__group { margin: 0 0 calc(var(--px) * 2); padding: 0; }
+.shion-list__group-title {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--px) * 2);
+  margin: 0;
+  padding: var(--px) var(--px) var(--px);
+  font-size: var(--shion-fs);
+  font-weight: 400;
+}
+.shion-list__group-label { flex: 1; }
+.shion-list__group-count { color: var(--shion-lilac); }
+.shion-list__group.is-waiting .shion-list__group-title { color: var(--shion-waiting); }
+.shion-list__group.is-working .shion-list__group-title { color: var(--shion-working); }
+.shion-list__group.is-done    .shion-list__group-title { color: var(--shion-done); }
+.shion-list__group.is-idle    .shion-list__group-title { color: var(--shion-idle); }
+
+.shion-list__rows { margin: 0; padding: 0; list-style: none; }
+.shion-list__row {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--px) * 2);
+  min-height: 30px;
+  padding: var(--px) calc(var(--px) * 2);
+  color: var(--shion-lavender);
+  text-decoration: none;
+}
+.shion-list__row:hover,
+.shion-list__row.is-hover {
+  background: var(--shion-purple-d);
+  color: #FFFFFF;
+  box-shadow: inset var(--px) 0 0 0 var(--shion-gold);
+}
+.shion-list__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.shion-list__time { flex: none; color: var(--shion-lilac); }
+.shion-list__row:hover .shion-list__time,
+.shion-list__row.is-hover .shion-list__time { color: var(--shion-lavender); }
+
+/* boş liste */
+.shion-list__empty {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--px) * 2);
+  padding: calc(var(--px) * 6) calc(var(--px) * 4) calc(var(--px) * 7);
+  text-align: center;
+}
+.shion-list.is-empty .shion-list__body { display: none; }
+.shion-list.is-empty .shion-list__empty { display: flex; }
+.shion-list__empty p { margin: 0; }
+.shion-list__empty-hint { color: var(--shion-lilac); }
+
+/* ---------- erişilebilirlik ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .shion-bubble, .shion-thought, .shion-input-card, .shion-list,
+  .shion-icon.is-working {
+    animation: none !important;
+  }
+}
+
+/* ==========================================================================
+   Aşağısı üretilmiş piksel çizimler (box-shadow ile):
+   balon kuyrukları, bulut tümsekleri + düşünce yuvarlakları, durum ikonları.
+   ========================================================================== */
+.shion-bubble.tail-right::after {
+  content: "";
+  position: absolute;
+  left: calc(100% + var(--px) * -1);
+  top: calc(100% + var(--px) * -9);
+  width: var(--px);
+  height: var(--px);
+  pointer-events: none;
+  box-shadow:
+    calc(var(--px) * 1) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 2) calc(var(--px) * 1) 0 0 var(--shion-ink),
+    calc(var(--px) * 1) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 2) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 3) calc(var(--px) * 2) 0 0 var(--shion-ink),
+    calc(var(--px) * 1) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 2) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 3) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 4) calc(var(--px) * 3) 0 0 var(--shion-ink),
+    calc(var(--px) * 1) calc(var(--px) * 4) 0 0 var(--shion-fill),
+    calc(var(--px) * 2) calc(var(--px) * 4) 0 0 var(--shion-fill),
+    calc(var(--px) * 3) calc(var(--px) * 4) 0 0 var(--shion-fill),
+    calc(var(--px) * 4) calc(var(--px) * 4) 0 0 var(--shion-fill),
+    calc(var(--px) * 5) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 1) calc(var(--px) * 5) 0 0 var(--shion-ink),
+    calc(var(--px) * 2) calc(var(--px) * 5) 0 0 var(--shion-ink),
+    calc(var(--px) * 3) calc(var(--px) * 5) 0 0 var(--shion-ink),
+    calc(var(--px) * 4) calc(var(--px) * 5) 0 0 var(--shion-ink),
+    calc(var(--px) * 5) calc(var(--px) * 5) 0 0 var(--shion-ink),
+    calc(var(--px) * 6) calc(var(--px) * 5) 0 0 var(--shion-ink),
+    calc(var(--px) * 2) calc(var(--px) * 6) 0 0 var(--shion-shadow),
+    calc(var(--px) * 4) calc(var(--px) * 6) 0 0 var(--shion-shadow),
+    calc(var(--px) * 6) calc(var(--px) * 6) 0 0 var(--shion-shadow),
+    calc(var(--px) * 3) calc(var(--px) * 6) 0 0 var(--shion-shadow),
+    calc(var(--px) * 5) calc(var(--px) * 6) 0 0 var(--shion-shadow),
+    calc(var(--px) * 7) calc(var(--px) * 6) 0 0 var(--shion-shadow);
+}
+.shion-bubble.tail-left::after {
+  content: "";
+  position: absolute;
+  left: calc(var(--px) * -7);
+  top: calc(100% + var(--px) * -9);
+  width: var(--px);
+  height: var(--px);
+  pointer-events: none;
+  box-shadow:
+    calc(var(--px) * 6) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 5) calc(var(--px) * 1) 0 0 var(--shion-ink),
+    calc(var(--px) * 6) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 5) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 4) calc(var(--px) * 2) 0 0 var(--shion-ink),
+    calc(var(--px) * 6) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 5) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 4) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 3) calc(var(--px) * 3) 0 0 var(--shion-ink),
+    calc(var(--px) * 6) calc(var(--px) * 4) 0 0 var(--shion-fill),
+    calc(var(--px) * 5) calc(var(--px) * 4) 0 0 var(--shion-fill),
+    calc(var(--px) * 4) calc(var(--px) * 4) 0 0 var(--shion-fill),
+    calc(var(--px) * 3) calc(var(--px) * 4) 0 0 var(--shion-fill),
+    calc(var(--px) * 2) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 6) calc(var(--px) * 5) 0 0 var(--shion-ink),
+    calc(var(--px) * 5) calc(var(--px) * 5) 0 0 var(--shion-ink),
+    calc(var(--px) * 4) calc(var(--px) * 5) 0 0 var(--shion-ink),
+    calc(var(--px) * 3) calc(var(--px) * 5) 0 0 var(--shion-ink),
+    calc(var(--px) * 2) calc(var(--px) * 5) 0 0 var(--shion-ink),
+    calc(var(--px) * 1) calc(var(--px) * 5) 0 0 var(--shion-ink),
+    calc(var(--px) * 3) calc(var(--px) * 6) 0 0 var(--shion-shadow),
+    calc(var(--px) * 5) calc(var(--px) * 6) 0 0 var(--shion-shadow),
+    calc(var(--px) * 2) calc(var(--px) * 6) 0 0 var(--shion-shadow),
+    calc(var(--px) * 4) calc(var(--px) * 6) 0 0 var(--shion-shadow),
+    calc(var(--px) * 6) calc(var(--px) * 6) 0 0 var(--shion-shadow);
+}
+.shion-thought::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--px) * -1);
+  top: calc(var(--px) * -5);
+  width: var(--px);
+  height: var(--px);
+  pointer-events: none;
+  box-shadow:
+    calc(var(--px) * 4) calc(var(--px) * 1) 0 0 var(--shion-ink),
+    calc(var(--px) * 5) calc(var(--px) * 1) 0 0 var(--shion-ink),
+    calc(var(--px) * 6) calc(var(--px) * 1) 0 0 var(--shion-ink),
+    calc(var(--px) * 7) calc(var(--px) * 1) 0 0 var(--shion-ink),
+    calc(var(--px) * 3) calc(var(--px) * 2) 0 0 var(--shion-ink),
+    calc(var(--px) * 4) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 5) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 6) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 7) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 8) calc(var(--px) * 2) 0 0 var(--shion-ink),
+    calc(var(--px) * 2) calc(var(--px) * 3) 0 0 var(--shion-ink),
+    calc(var(--px) * 3) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 4) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 5) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 6) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 7) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 8) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 9) calc(var(--px) * 3) 0 0 var(--shion-ink),
+    calc(var(--px) * 1) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 2) calc(var(--px) * 4) 0 0 var(--shion-fill),
+    calc(var(--px) * 3) calc(var(--px) * 4) 0 0 var(--shion-fill),
+    calc(var(--px) * 4) calc(var(--px) * 4) 0 0 var(--shion-fill),
+    calc(var(--px) * 5) calc(var(--px) * 4) 0 0 var(--shion-fill),
+    calc(var(--px) * 6) calc(var(--px) * 4) 0 0 var(--shion-fill),
+    calc(var(--px) * 7) calc(var(--px) * 4) 0 0 var(--shion-fill),
+    calc(var(--px) * 8) calc(var(--px) * 4) 0 0 var(--shion-fill),
+    calc(var(--px) * 9) calc(var(--px) * 4) 0 0 var(--shion-fill),
+    calc(var(--px) * 10) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 14) calc(var(--px) * 1) 0 0 var(--shion-ink),
+    calc(var(--px) * 15) calc(var(--px) * 1) 0 0 var(--shion-ink),
+    calc(var(--px) * 16) calc(var(--px) * 1) 0 0 var(--shion-ink),
+    calc(var(--px) * 17) calc(var(--px) * 1) 0 0 var(--shion-ink),
+    calc(var(--px) * 13) calc(var(--px) * 2) 0 0 var(--shion-ink),
+    calc(var(--px) * 14) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 15) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 16) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 17) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 18) calc(var(--px) * 2) 0 0 var(--shion-ink),
+    calc(var(--px) * 12) calc(var(--px) * 3) 0 0 var(--shion-ink),
+    calc(var(--px) * 13) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 14) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 15) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 16) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 17) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 18) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 19) calc(var(--px) * 3) 0 0 var(--shion-ink),
+    calc(var(--px) * 11) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 12) calc(var(--px) * 4) 0 0 var(--shion-fill),
+    calc(var(--px) * 13) calc(var(--px) * 4) 0 0 var(--shion-fill),
+    calc(var(--px) * 14) calc(var(--px) * 4) 0 0 var(--shion-fill),
+    calc(var(--px) * 15) calc(var(--px) * 4) 0 0 var(--shion-fill),
+    calc(var(--px) * 16) calc(var(--px) * 4) 0 0 var(--shion-fill),
+    calc(var(--px) * 17) calc(var(--px) * 4) 0 0 var(--shion-fill),
+    calc(var(--px) * 18) calc(var(--px) * 4) 0 0 var(--shion-fill),
+    calc(var(--px) * 19) calc(var(--px) * 4) 0 0 var(--shion-fill),
+    calc(var(--px) * 20) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 24) calc(var(--px) * 1) 0 0 var(--shion-ink),
+    calc(var(--px) * 25) calc(var(--px) * 1) 0 0 var(--shion-ink),
+    calc(var(--px) * 26) calc(var(--px) * 1) 0 0 var(--shion-ink),
+    calc(var(--px) * 27) calc(var(--px) * 1) 0 0 var(--shion-ink),
+    calc(var(--px) * 23) calc(var(--px) * 2) 0 0 var(--shion-ink),
+    calc(var(--px) * 24) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 25) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 26) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 27) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 28) calc(var(--px) * 2) 0 0 var(--shion-ink),
+    calc(var(--px) * 22) calc(var(--px) * 3) 0 0 var(--shion-ink),
+    calc(var(--px) * 23) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 24) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 25) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 26) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 27) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 28) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 29) calc(var(--px) * 3) 0 0 var(--shion-ink),
+    calc(var(--px) * 21) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 22) calc(var(--px) * 4) 0 0 var(--shion-fill),
+    calc(var(--px) * 23) calc(var(--px) * 4) 0 0 var(--shion-fill),
+    calc(var(--px) * 24) calc(var(--px) * 4) 0 0 var(--shion-fill),
+    calc(var(--px) * 25) calc(var(--px) * 4) 0 0 var(--shion-fill),
+    calc(var(--px) * 26) calc(var(--px) * 4) 0 0 var(--shion-fill),
+    calc(var(--px) * 27) calc(var(--px) * 4) 0 0 var(--shion-fill),
+    calc(var(--px) * 28) calc(var(--px) * 4) 0 0 var(--shion-fill),
+    calc(var(--px) * 29) calc(var(--px) * 4) 0 0 var(--shion-fill),
+    calc(var(--px) * 30) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 34) calc(var(--px) * 1) 0 0 var(--shion-ink),
+    calc(var(--px) * 35) calc(var(--px) * 1) 0 0 var(--shion-ink),
+    calc(var(--px) * 36) calc(var(--px) * 1) 0 0 var(--shion-ink),
+    calc(var(--px) * 37) calc(var(--px) * 1) 0 0 var(--shion-ink),
+    calc(var(--px) * 33) calc(var(--px) * 2) 0 0 var(--shion-ink),
+    calc(var(--px) * 34) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 35) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 36) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 37) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 38) calc(var(--px) * 2) 0 0 var(--shion-ink),
+    calc(var(--px) * 32) calc(var(--px) * 3) 0 0 var(--shion-ink),
+    calc(var(--px) * 33) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 34) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 35) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 36) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 37) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 38) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 39) calc(var(--px) * 3) 0 0 var(--shion-ink),
+    calc(var(--px) * 31) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 32) calc(var(--px) * 4) 0 0 var(--shion-fill),
+    calc(var(--px) * 33) calc(var(--px) * 4) 0 0 var(--shion-fill),
+    calc(var(--px) * 34) calc(var(--px) * 4) 0 0 var(--shion-fill),
+    calc(var(--px) * 35) calc(var(--px) * 4) 0 0 var(--shion-fill),
+    calc(var(--px) * 36) calc(var(--px) * 4) 0 0 var(--shion-fill),
+    calc(var(--px) * 37) calc(var(--px) * 4) 0 0 var(--shion-fill),
+    calc(var(--px) * 38) calc(var(--px) * 4) 0 0 var(--shion-fill),
+    calc(var(--px) * 39) calc(var(--px) * 4) 0 0 var(--shion-fill),
+    calc(var(--px) * 40) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 44) calc(var(--px) * 1) 0 0 var(--shion-ink),
+    calc(var(--px) * 45) calc(var(--px) * 1) 0 0 var(--shion-ink),
+    calc(var(--px) * 46) calc(var(--px) * 1) 0 0 var(--shion-ink),
+    calc(var(--px) * 47) calc(var(--px) * 1) 0 0 var(--shion-ink),
+    calc(var(--px) * 43) calc(var(--px) * 2) 0 0 var(--shion-ink),
+    calc(var(--px) * 44) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 45) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 46) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 47) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 48) calc(var(--px) * 2) 0 0 var(--shion-ink),
+    calc(var(--px) * 42) calc(var(--px) * 3) 0 0 var(--shion-ink),
+    calc(var(--px) * 43) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 44) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 45) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 46) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 47) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 48) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 49) calc(var(--px) * 3) 0 0 var(--shion-ink),
+    calc(var(--px) * 41) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 42) calc(var(--px) * 4) 0 0 var(--shion-fill),
+    calc(var(--px) * 43) calc(var(--px) * 4) 0 0 var(--shion-fill),
+    calc(var(--px) * 44) calc(var(--px) * 4) 0 0 var(--shion-fill),
+    calc(var(--px) * 45) calc(var(--px) * 4) 0 0 var(--shion-fill),
+    calc(var(--px) * 46) calc(var(--px) * 4) 0 0 var(--shion-fill),
+    calc(var(--px) * 47) calc(var(--px) * 4) 0 0 var(--shion-fill),
+    calc(var(--px) * 48) calc(var(--px) * 4) 0 0 var(--shion-fill),
+    calc(var(--px) * 49) calc(var(--px) * 4) 0 0 var(--shion-fill),
+    calc(var(--px) * 50) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 54) calc(var(--px) * 1) 0 0 var(--shion-ink),
+    calc(var(--px) * 55) calc(var(--px) * 1) 0 0 var(--shion-ink),
+    calc(var(--px) * 56) calc(var(--px) * 1) 0 0 var(--shion-ink),
+    calc(var(--px) * 57) calc(var(--px) * 1) 0 0 var(--shion-ink),
+    calc(var(--px) * 53) calc(var(--px) * 2) 0 0 var(--shion-ink),
+    calc(var(--px) * 54) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 55) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 56) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 57) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 58) calc(var(--px) * 2) 0 0 var(--shion-ink),
+    calc(var(--px) * 52) calc(var(--px) * 3) 0 0 var(--shion-ink),
+    calc(var(--px) * 53) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 54) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 55) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 56) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 57) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 58) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 59) calc(var(--px) * 3) 0 0 var(--shion-ink),
+    calc(var(--px) * 51) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 52) calc(var(--px) * 4) 0 0 var(--shion-fill),
+    calc(var(--px) * 53) calc(var(--px) * 4) 0 0 var(--shion-fill),
+    calc(var(--px) * 54) calc(var(--px) * 4) 0 0 var(--shion-fill),
+    calc(var(--px) * 55) calc(var(--px) * 4) 0 0 var(--shion-fill),
+    calc(var(--px) * 56) calc(var(--px) * 4) 0 0 var(--shion-fill),
+    calc(var(--px) * 57) calc(var(--px) * 4) 0 0 var(--shion-fill),
+    calc(var(--px) * 58) calc(var(--px) * 4) 0 0 var(--shion-fill),
+    calc(var(--px) * 59) calc(var(--px) * 4) 0 0 var(--shion-fill),
+    calc(var(--px) * 60) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 64) calc(var(--px) * 1) 0 0 var(--shion-ink),
+    calc(var(--px) * 65) calc(var(--px) * 1) 0 0 var(--shion-ink),
+    calc(var(--px) * 66) calc(var(--px) * 1) 0 0 var(--shion-ink),
+    calc(var(--px) * 67) calc(var(--px) * 1) 0 0 var(--shion-ink),
+    calc(var(--px) * 63) calc(var(--px) * 2) 0 0 var(--shion-ink),
+    calc(var(--px) * 64) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 65) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 66) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 67) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 68) calc(var(--px) * 2) 0 0 var(--shion-ink),
+    calc(var(--px) * 62) calc(var(--px) * 3) 0 0 var(--shion-ink),
+    calc(var(--px) * 63) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 64) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 65) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 66) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 67) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 68) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 69) calc(var(--px) * 3) 0 0 var(--shion-ink),
+    calc(var(--px) * 61) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 62) calc(var(--px) * 4) 0 0 var(--shion-fill),
+    calc(var(--px) * 63) calc(var(--px) * 4) 0 0 var(--shion-fill),
+    calc(var(--px) * 64) calc(var(--px) * 4) 0 0 var(--shion-fill),
+    calc(var(--px) * 65) calc(var(--px) * 4) 0 0 var(--shion-fill),
+    calc(var(--px) * 66) calc(var(--px) * 4) 0 0 var(--shion-fill),
+    calc(var(--px) * 67) calc(var(--px) * 4) 0 0 var(--shion-fill),
+    calc(var(--px) * 68) calc(var(--px) * 4) 0 0 var(--shion-fill),
+    calc(var(--px) * 69) calc(var(--px) * 4) 0 0 var(--shion-fill),
+    calc(var(--px) * 70) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 74) calc(var(--px) * 1) 0 0 var(--shion-ink),
+    calc(var(--px) * 75) calc(var(--px) * 1) 0 0 var(--shion-ink),
+    calc(var(--px) * 76) calc(var(--px) * 1) 0 0 var(--shion-ink),
+    calc(var(--px) * 77) calc(var(--px) * 1) 0 0 var(--shion-ink),
+    calc(var(--px) * 73) calc(var(--px) * 2) 0 0 var(--shion-ink),
+    calc(var(--px) * 74) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 75) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 76) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 77) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 78) calc(var(--px) * 2) 0 0 var(--shion-ink),
+    calc(var(--px) * 72) calc(var(--px) * 3) 0 0 var(--shion-ink),
+    calc(var(--px) * 73) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 74) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 75) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 76) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 77) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 78) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 79) calc(var(--px) * 3) 0 0 var(--shion-ink),
+    calc(var(--px) * 71) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 72) calc(var(--px) * 4) 0 0 var(--shion-fill),
+    calc(var(--px) * 73) calc(var(--px) * 4) 0 0 var(--shion-fill),
+    calc(var(--px) * 74) calc(var(--px) * 4) 0 0 var(--shion-fill),
+    calc(var(--px) * 75) calc(var(--px) * 4) 0 0 var(--shion-fill),
+    calc(var(--px) * 76) calc(var(--px) * 4) 0 0 var(--shion-fill),
+    calc(var(--px) * 77) calc(var(--px) * 4) 0 0 var(--shion-fill),
+    calc(var(--px) * 78) calc(var(--px) * 4) 0 0 var(--shion-fill),
+    calc(var(--px) * 79) calc(var(--px) * 4) 0 0 var(--shion-fill),
+    calc(var(--px) * 80) calc(var(--px) * 4) 0 0 var(--shion-ink);
+}
+.shion-thought.tail-right::after, .shion-thought:not(.tail-left)::after {
+  content: "";
+  position: absolute;
+  left: calc(var(--px) * -1);
+  top: calc(100% + var(--px) * -1);
+  width: var(--px);
+  height: var(--px);
+  pointer-events: none;
+  box-shadow:
+    calc(var(--px) * 1) calc(var(--px) * 1) 0 0 var(--shion-ink),
+    calc(var(--px) * 2) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 3) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 4) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 5) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 6) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 7) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 8) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 9) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 10) calc(var(--px) * 1) 0 0 var(--shion-ink),
+    calc(var(--px) * 2) calc(var(--px) * 2) 0 0 var(--shion-ink),
+    calc(var(--px) * 3) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 4) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 5) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 6) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 7) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 8) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 9) calc(var(--px) * 2) 0 0 var(--shion-ink),
+    calc(var(--px) * 3) calc(var(--px) * 3) 0 0 var(--shion-ink),
+    calc(var(--px) * 4) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 5) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 6) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 7) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 8) calc(var(--px) * 3) 0 0 var(--shion-ink),
+    calc(var(--px) * 4) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 5) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 6) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 7) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 11) calc(var(--px) * 1) 0 0 var(--shion-ink),
+    calc(var(--px) * 12) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 13) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 14) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 15) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 16) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 17) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 18) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 19) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 20) calc(var(--px) * 1) 0 0 var(--shion-ink),
+    calc(var(--px) * 12) calc(var(--px) * 2) 0 0 var(--shion-ink),
+    calc(var(--px) * 13) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 14) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 15) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 16) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 17) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 18) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 19) calc(var(--px) * 2) 0 0 var(--shion-ink),
+    calc(var(--px) * 13) calc(var(--px) * 3) 0 0 var(--shion-ink),
+    calc(var(--px) * 14) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 15) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 16) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 17) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 18) calc(var(--px) * 3) 0 0 var(--shion-ink),
+    calc(var(--px) * 14) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 15) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 16) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 17) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 21) calc(var(--px) * 1) 0 0 var(--shion-ink),
+    calc(var(--px) * 22) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 23) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 24) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 25) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 26) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 27) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 28) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 29) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 30) calc(var(--px) * 1) 0 0 var(--shion-ink),
+    calc(var(--px) * 22) calc(var(--px) * 2) 0 0 var(--shion-ink),
+    calc(var(--px) * 23) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 24) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 25) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 26) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 27) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 28) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 29) calc(var(--px) * 2) 0 0 var(--shion-ink),
+    calc(var(--px) * 23) calc(var(--px) * 3) 0 0 var(--shion-ink),
+    calc(var(--px) * 24) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 25) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 26) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 27) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 28) calc(var(--px) * 3) 0 0 var(--shion-ink),
+    calc(var(--px) * 24) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 25) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 26) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 27) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 31) calc(var(--px) * 1) 0 0 var(--shion-ink),
+    calc(var(--px) * 32) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 33) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 34) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 35) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 36) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 37) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 38) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 39) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 40) calc(var(--px) * 1) 0 0 var(--shion-ink),
+    calc(var(--px) * 32) calc(var(--px) * 2) 0 0 var(--shion-ink),
+    calc(var(--px) * 33) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 34) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 35) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 36) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 37) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 38) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 39) calc(var(--px) * 2) 0 0 var(--shion-ink),
+    calc(var(--px) * 33) calc(var(--px) * 3) 0 0 var(--shion-ink),
+    calc(var(--px) * 34) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 35) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 36) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 37) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 38) calc(var(--px) * 3) 0 0 var(--shion-ink),
+    calc(var(--px) * 34) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 35) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 36) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 37) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 41) calc(var(--px) * 1) 0 0 var(--shion-ink),
+    calc(var(--px) * 42) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 43) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 44) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 45) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 46) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 47) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 48) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 49) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 50) calc(var(--px) * 1) 0 0 var(--shion-ink),
+    calc(var(--px) * 42) calc(var(--px) * 2) 0 0 var(--shion-ink),
+    calc(var(--px) * 43) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 44) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 45) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 46) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 47) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 48) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 49) calc(var(--px) * 2) 0 0 var(--shion-ink),
+    calc(var(--px) * 43) calc(var(--px) * 3) 0 0 var(--shion-ink),
+    calc(var(--px) * 44) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 45) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 46) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 47) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 48) calc(var(--px) * 3) 0 0 var(--shion-ink),
+    calc(var(--px) * 44) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 45) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 46) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 47) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 51) calc(var(--px) * 1) 0 0 var(--shion-ink),
+    calc(var(--px) * 52) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 53) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 54) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 55) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 56) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 57) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 58) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 59) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 60) calc(var(--px) * 1) 0 0 var(--shion-ink),
+    calc(var(--px) * 52) calc(var(--px) * 2) 0 0 var(--shion-ink),
+    calc(var(--px) * 53) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 54) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 55) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 56) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 57) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 58) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 59) calc(var(--px) * 2) 0 0 var(--shion-ink),
+    calc(var(--px) * 53) calc(var(--px) * 3) 0 0 var(--shion-ink),
+    calc(var(--px) * 54) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 55) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 56) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 57) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 58) calc(var(--px) * 3) 0 0 var(--shion-ink),
+    calc(var(--px) * 54) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 55) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 56) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 57) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 61) calc(var(--px) * 1) 0 0 var(--shion-ink),
+    calc(var(--px) * 62) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 63) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 64) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 65) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 66) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 67) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 68) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 69) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 70) calc(var(--px) * 1) 0 0 var(--shion-ink),
+    calc(var(--px) * 62) calc(var(--px) * 2) 0 0 var(--shion-ink),
+    calc(var(--px) * 63) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 64) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 65) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 66) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 67) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 68) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 69) calc(var(--px) * 2) 0 0 var(--shion-ink),
+    calc(var(--px) * 63) calc(var(--px) * 3) 0 0 var(--shion-ink),
+    calc(var(--px) * 64) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 65) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 66) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 67) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 68) calc(var(--px) * 3) 0 0 var(--shion-ink),
+    calc(var(--px) * 64) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 65) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 66) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 67) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 71) calc(var(--px) * 1) 0 0 var(--shion-ink),
+    calc(var(--px) * 72) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 73) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 74) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 75) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 76) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 77) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 78) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 79) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 80) calc(var(--px) * 1) 0 0 var(--shion-ink),
+    calc(var(--px) * 72) calc(var(--px) * 2) 0 0 var(--shion-ink),
+    calc(var(--px) * 73) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 74) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 75) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 76) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 77) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 78) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 79) calc(var(--px) * 2) 0 0 var(--shion-ink),
+    calc(var(--px) * 73) calc(var(--px) * 3) 0 0 var(--shion-ink),
+    calc(var(--px) * 74) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 75) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 76) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 77) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 78) calc(var(--px) * 3) 0 0 var(--shion-ink),
+    calc(var(--px) * 74) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 75) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 76) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 77) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 82) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 83) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 84) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 81) calc(var(--px) * 5) 0 0 var(--shion-ink),
+    calc(var(--px) * 82) calc(var(--px) * 5) 0 0 var(--shion-fill),
+    calc(var(--px) * 83) calc(var(--px) * 5) 0 0 var(--shion-fill),
+    calc(var(--px) * 84) calc(var(--px) * 5) 0 0 var(--shion-fill),
+    calc(var(--px) * 85) calc(var(--px) * 5) 0 0 var(--shion-ink),
+    calc(var(--px) * 81) calc(var(--px) * 6) 0 0 var(--shion-ink),
+    calc(var(--px) * 82) calc(var(--px) * 6) 0 0 var(--shion-fill),
+    calc(var(--px) * 83) calc(var(--px) * 6) 0 0 var(--shion-fill),
+    calc(var(--px) * 84) calc(var(--px) * 6) 0 0 var(--shion-fill),
+    calc(var(--px) * 85) calc(var(--px) * 6) 0 0 var(--shion-ink),
+    calc(var(--px) * 81) calc(var(--px) * 7) 0 0 var(--shion-ink),
+    calc(var(--px) * 82) calc(var(--px) * 7) 0 0 var(--shion-fill),
+    calc(var(--px) * 83) calc(var(--px) * 7) 0 0 var(--shion-fill),
+    calc(var(--px) * 84) calc(var(--px) * 7) 0 0 var(--shion-fill),
+    calc(var(--px) * 85) calc(var(--px) * 7) 0 0 var(--shion-ink),
+    calc(var(--px) * 82) calc(var(--px) * 8) 0 0 var(--shion-ink),
+    calc(var(--px) * 83) calc(var(--px) * 8) 0 0 var(--shion-ink),
+    calc(var(--px) * 84) calc(var(--px) * 8) 0 0 var(--shion-ink),
+    calc(var(--px) * 88) calc(var(--px) * 9) 0 0 var(--shion-ink),
+    calc(var(--px) * 89) calc(var(--px) * 9) 0 0 var(--shion-ink),
+    calc(var(--px) * 87) calc(var(--px) * 10) 0 0 var(--shion-ink),
+    calc(var(--px) * 88) calc(var(--px) * 10) 0 0 var(--shion-fill),
+    calc(var(--px) * 89) calc(var(--px) * 10) 0 0 var(--shion-fill),
+    calc(var(--px) * 90) calc(var(--px) * 10) 0 0 var(--shion-ink),
+    calc(var(--px) * 87) calc(var(--px) * 11) 0 0 var(--shion-ink),
+    calc(var(--px) * 88) calc(var(--px) * 11) 0 0 var(--shion-fill),
+    calc(var(--px) * 89) calc(var(--px) * 11) 0 0 var(--shion-fill),
+    calc(var(--px) * 90) calc(var(--px) * 11) 0 0 var(--shion-ink),
+    calc(var(--px) * 88) calc(var(--px) * 12) 0 0 var(--shion-ink),
+    calc(var(--px) * 89) calc(var(--px) * 12) 0 0 var(--shion-ink),
+    calc(var(--px) * 93) calc(var(--px) * 13) 0 0 var(--shion-ink),
+    calc(var(--px) * 92) calc(var(--px) * 14) 0 0 var(--shion-ink),
+    calc(var(--px) * 93) calc(var(--px) * 14) 0 0 var(--shion-fill),
+    calc(var(--px) * 94) calc(var(--px) * 14) 0 0 var(--shion-ink),
+    calc(var(--px) * 93) calc(var(--px) * 15) 0 0 var(--shion-ink),
+    calc(var(--px) * 61) calc(var(--px) * 2) 0 0 var(--shion-shadow),
+    calc(var(--px) * 60) calc(var(--px) * 3) 0 0 var(--shion-shadow),
+    calc(var(--px) * 10) calc(var(--px) * 2) 0 0 var(--shion-shadow),
+    calc(var(--px) * 21) calc(var(--px) * 2) 0 0 var(--shion-shadow),
+    calc(var(--px) * 95) calc(var(--px) * 15) 0 0 var(--shion-shadow),
+    calc(var(--px) * 45) calc(var(--px) * 5) 0 0 var(--shion-shadow),
+    calc(var(--px) * 48) calc(var(--px) * 4) 0 0 var(--shion-shadow),
+    calc(var(--px) * 59) calc(var(--px) * 4) 0 0 var(--shion-shadow),
+    calc(var(--px) * 8) calc(var(--px) * 4) 0 0 var(--shion-shadow),
+    calc(var(--px) * 9) calc(var(--px) * 3) 0 0 var(--shion-shadow),
+    calc(var(--px) * 20) calc(var(--px) * 3) 0 0 var(--shion-shadow),
+    calc(var(--px) * 86) calc(var(--px) * 6) 0 0 var(--shion-shadow),
+    calc(var(--px) * 36) calc(var(--px) * 5) 0 0 var(--shion-shadow),
+    calc(var(--px) * 47) calc(var(--px) * 5) 0 0 var(--shion-shadow),
+    calc(var(--px) * 58) calc(var(--px) * 5) 0 0 var(--shion-shadow),
+    calc(var(--px) * 7) calc(var(--px) * 5) 0 0 var(--shion-shadow),
+    calc(var(--px) * 50) calc(var(--px) * 3) 0 0 var(--shion-shadow),
+    calc(var(--px) * 40) calc(var(--px) * 2) 0 0 var(--shion-shadow),
+    calc(var(--px) * 51) calc(var(--px) * 2) 0 0 var(--shion-shadow),
+    calc(var(--px) * 83) calc(var(--px) * 9) 0 0 var(--shion-shadow),
+    calc(var(--px) * 86) calc(var(--px) * 8) 0 0 var(--shion-shadow),
+    calc(var(--px) * 75) calc(var(--px) * 5) 0 0 var(--shion-shadow),
+    calc(var(--px) * 89) calc(var(--px) * 13) 0 0 var(--shion-shadow),
+    calc(var(--px) * 38) calc(var(--px) * 4) 0 0 var(--shion-shadow),
+    calc(var(--px) * 49) calc(var(--px) * 4) 0 0 var(--shion-shadow),
+    calc(var(--px) * 39) calc(var(--px) * 3) 0 0 var(--shion-shadow),
+    calc(var(--px) * 85) calc(var(--px) * 9) 0 0 var(--shion-shadow),
+    calc(var(--px) * 77) calc(var(--px) * 5) 0 0 var(--shion-shadow),
+    calc(var(--px) * 15) calc(var(--px) * 5) 0 0 var(--shion-shadow),
+    calc(var(--px) * 26) calc(var(--px) * 5) 0 0 var(--shion-shadow),
+    calc(var(--px) * 37) calc(var(--px) * 5) 0 0 var(--shion-shadow),
+    calc(var(--px) * 69) calc(var(--px) * 3) 0 0 var(--shion-shadow),
+    calc(var(--px) * 80) calc(var(--px) * 3) 0 0 var(--shion-shadow),
+    calc(var(--px) * 29) calc(var(--px) * 3) 0 0 var(--shion-shadow),
+    calc(var(--px) * 30) calc(var(--px) * 2) 0 0 var(--shion-shadow),
+    calc(var(--px) * 67) calc(var(--px) * 5) 0 0 var(--shion-shadow),
+    calc(var(--px) * 78) calc(var(--px) * 5) 0 0 var(--shion-shadow),
+    calc(var(--px) * 68) calc(var(--px) * 4) 0 0 var(--shion-shadow),
+    calc(var(--px) * 28) calc(var(--px) * 4) 0 0 var(--shion-shadow),
+    calc(var(--px) * 56) calc(var(--px) * 5) 0 0 var(--shion-shadow),
+    calc(var(--px) * 5) calc(var(--px) * 5) 0 0 var(--shion-shadow),
+    calc(var(--px) * 19) calc(var(--px) * 4) 0 0 var(--shion-shadow),
+    calc(var(--px) * 16) calc(var(--px) * 5) 0 0 var(--shion-shadow),
+    calc(var(--px) * 94) calc(var(--px) * 16) 0 0 var(--shion-shadow),
+    calc(var(--px) * 59) calc(var(--px) * 3) 0 0 var(--shion-shadow),
+    calc(var(--px) * 70) calc(var(--px) * 3) 0 0 var(--shion-shadow),
+    calc(var(--px) * 90) calc(var(--px) * 12) 0 0 var(--shion-shadow),
+    calc(var(--px) * 18) calc(var(--px) * 5) 0 0 var(--shion-shadow),
+    calc(var(--px) * 20) calc(var(--px) * 2) 0 0 var(--shion-shadow),
+    calc(var(--px) * 57) calc(var(--px) * 5) 0 0 var(--shion-shadow),
+    calc(var(--px) * 58) calc(var(--px) * 4) 0 0 var(--shion-shadow),
+    calc(var(--px) * 11) calc(var(--px) * 2) 0 0 var(--shion-shadow),
+    calc(var(--px) * 35) calc(var(--px) * 5) 0 0 var(--shion-shadow),
+    calc(var(--px) * 46) calc(var(--px) * 5) 0 0 var(--shion-shadow),
+    calc(var(--px) * 81) calc(var(--px) * 2) 0 0 var(--shion-shadow),
+    calc(var(--px) * 9) calc(var(--px) * 4) 0 0 var(--shion-shadow),
+    calc(var(--px) * 41) calc(var(--px) * 2) 0 0 var(--shion-shadow),
+    calc(var(--px) * 49) calc(var(--px) * 3) 0 0 var(--shion-shadow),
+    calc(var(--px) * 79) calc(var(--px) * 4) 0 0 var(--shion-shadow),
+    calc(var(--px) * 91) calc(var(--px) * 12) 0 0 var(--shion-shadow),
+    calc(var(--px) * 85) calc(var(--px) * 8) 0 0 var(--shion-shadow),
+    calc(var(--px) * 84) calc(var(--px) * 9) 0 0 var(--shion-shadow),
+    calc(var(--px) * 65) calc(var(--px) * 5) 0 0 var(--shion-shadow),
+    calc(var(--px) * 25) calc(var(--px) * 5) 0 0 var(--shion-shadow),
+    calc(var(--px) * 39) calc(var(--px) * 4) 0 0 var(--shion-shadow),
+    calc(var(--px) * 60) calc(var(--px) * 2) 0 0 var(--shion-shadow),
+    calc(var(--px) * 71) calc(var(--px) * 2) 0 0 var(--shion-shadow),
+    calc(var(--px) * 27) calc(var(--px) * 5) 0 0 var(--shion-shadow),
+    calc(var(--px) * 94) calc(var(--px) * 15) 0 0 var(--shion-shadow),
+    calc(var(--px) * 10) calc(var(--px) * 3) 0 0 var(--shion-shadow),
+    calc(var(--px) * 18) calc(var(--px) * 4) 0 0 var(--shion-shadow),
+    calc(var(--px) * 48) calc(var(--px) * 5) 0 0 var(--shion-shadow),
+    calc(var(--px) * 50) calc(var(--px) * 2) 0 0 var(--shion-shadow),
+    calc(var(--px) * 8) calc(var(--px) * 5) 0 0 var(--shion-shadow),
+    calc(var(--px) * 86) calc(var(--px) * 7) 0 0 var(--shion-shadow),
+    calc(var(--px) * 6) calc(var(--px) * 5) 0 0 var(--shion-shadow),
+    calc(var(--px) * 76) calc(var(--px) * 5) 0 0 var(--shion-shadow),
+    calc(var(--px) * 90) calc(var(--px) * 13) 0 0 var(--shion-shadow),
+    calc(var(--px) * 40) calc(var(--px) * 3) 0 0 var(--shion-shadow),
+    calc(var(--px) * 80) calc(var(--px) * 2) 0 0 var(--shion-shadow),
+    calc(var(--px) * 79) calc(var(--px) * 3) 0 0 var(--shion-shadow),
+    calc(var(--px) * 91) calc(var(--px) * 11) 0 0 var(--shion-shadow),
+    calc(var(--px) * 38) calc(var(--px) * 5) 0 0 var(--shion-shadow),
+    calc(var(--px) * 78) calc(var(--px) * 4) 0 0 var(--shion-shadow),
+    calc(var(--px) * 31) calc(var(--px) * 2) 0 0 var(--shion-shadow),
+    calc(var(--px) * 55) calc(var(--px) * 5) 0 0 var(--shion-shadow),
+    calc(var(--px) * 69) calc(var(--px) * 4) 0 0 var(--shion-shadow),
+    calc(var(--px) * 66) calc(var(--px) * 5) 0 0 var(--shion-shadow),
+    calc(var(--px) * 29) calc(var(--px) * 4) 0 0 var(--shion-shadow),
+    calc(var(--px) * 19) calc(var(--px) * 3) 0 0 var(--shion-shadow),
+    calc(var(--px) * 30) calc(var(--px) * 3) 0 0 var(--shion-shadow),
+    calc(var(--px) * 70) calc(var(--px) * 2) 0 0 var(--shion-shadow),
+    calc(var(--px) * 68) calc(var(--px) * 5) 0 0 var(--shion-shadow),
+    calc(var(--px) * 17) calc(var(--px) * 5) 0 0 var(--shion-shadow),
+    calc(var(--px) * 28) calc(var(--px) * 5) 0 0 var(--shion-shadow);
+}
+.shion-thought.tail-left::after {
+  content: "";
+  position: absolute;
+  left: calc(var(--px) * -15);
+  top: calc(100% + var(--px) * -1);
+  width: var(--px);
+  height: var(--px);
+  pointer-events: none;
+  box-shadow:
+    calc(var(--px) * 15) calc(var(--px) * 1) 0 0 var(--shion-ink),
+    calc(var(--px) * 16) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 17) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 18) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 19) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 20) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 21) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 22) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 23) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 24) calc(var(--px) * 1) 0 0 var(--shion-ink),
+    calc(var(--px) * 16) calc(var(--px) * 2) 0 0 var(--shion-ink),
+    calc(var(--px) * 17) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 18) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 19) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 20) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 21) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 22) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 23) calc(var(--px) * 2) 0 0 var(--shion-ink),
+    calc(var(--px) * 17) calc(var(--px) * 3) 0 0 var(--shion-ink),
+    calc(var(--px) * 18) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 19) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 20) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 21) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 22) calc(var(--px) * 3) 0 0 var(--shion-ink),
+    calc(var(--px) * 18) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 19) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 20) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 21) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 25) calc(var(--px) * 1) 0 0 var(--shion-ink),
+    calc(var(--px) * 26) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 27) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 28) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 29) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 30) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 31) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 32) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 33) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 34) calc(var(--px) * 1) 0 0 var(--shion-ink),
+    calc(var(--px) * 26) calc(var(--px) * 2) 0 0 var(--shion-ink),
+    calc(var(--px) * 27) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 28) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 29) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 30) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 31) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 32) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 33) calc(var(--px) * 2) 0 0 var(--shion-ink),
+    calc(var(--px) * 27) calc(var(--px) * 3) 0 0 var(--shion-ink),
+    calc(var(--px) * 28) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 29) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 30) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 31) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 32) calc(var(--px) * 3) 0 0 var(--shion-ink),
+    calc(var(--px) * 28) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 29) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 30) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 31) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 35) calc(var(--px) * 1) 0 0 var(--shion-ink),
+    calc(var(--px) * 36) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 37) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 38) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 39) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 40) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 41) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 42) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 43) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 44) calc(var(--px) * 1) 0 0 var(--shion-ink),
+    calc(var(--px) * 36) calc(var(--px) * 2) 0 0 var(--shion-ink),
+    calc(var(--px) * 37) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 38) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 39) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 40) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 41) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 42) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 43) calc(var(--px) * 2) 0 0 var(--shion-ink),
+    calc(var(--px) * 37) calc(var(--px) * 3) 0 0 var(--shion-ink),
+    calc(var(--px) * 38) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 39) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 40) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 41) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 42) calc(var(--px) * 3) 0 0 var(--shion-ink),
+    calc(var(--px) * 38) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 39) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 40) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 41) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 45) calc(var(--px) * 1) 0 0 var(--shion-ink),
+    calc(var(--px) * 46) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 47) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 48) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 49) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 50) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 51) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 52) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 53) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 54) calc(var(--px) * 1) 0 0 var(--shion-ink),
+    calc(var(--px) * 46) calc(var(--px) * 2) 0 0 var(--shion-ink),
+    calc(var(--px) * 47) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 48) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 49) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 50) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 51) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 52) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 53) calc(var(--px) * 2) 0 0 var(--shion-ink),
+    calc(var(--px) * 47) calc(var(--px) * 3) 0 0 var(--shion-ink),
+    calc(var(--px) * 48) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 49) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 50) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 51) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 52) calc(var(--px) * 3) 0 0 var(--shion-ink),
+    calc(var(--px) * 48) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 49) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 50) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 51) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 55) calc(var(--px) * 1) 0 0 var(--shion-ink),
+    calc(var(--px) * 56) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 57) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 58) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 59) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 60) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 61) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 62) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 63) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 64) calc(var(--px) * 1) 0 0 var(--shion-ink),
+    calc(var(--px) * 56) calc(var(--px) * 2) 0 0 var(--shion-ink),
+    calc(var(--px) * 57) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 58) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 59) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 60) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 61) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 62) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 63) calc(var(--px) * 2) 0 0 var(--shion-ink),
+    calc(var(--px) * 57) calc(var(--px) * 3) 0 0 var(--shion-ink),
+    calc(var(--px) * 58) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 59) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 60) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 61) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 62) calc(var(--px) * 3) 0 0 var(--shion-ink),
+    calc(var(--px) * 58) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 59) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 60) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 61) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 65) calc(var(--px) * 1) 0 0 var(--shion-ink),
+    calc(var(--px) * 66) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 67) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 68) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 69) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 70) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 71) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 72) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 73) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 74) calc(var(--px) * 1) 0 0 var(--shion-ink),
+    calc(var(--px) * 66) calc(var(--px) * 2) 0 0 var(--shion-ink),
+    calc(var(--px) * 67) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 68) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 69) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 70) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 71) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 72) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 73) calc(var(--px) * 2) 0 0 var(--shion-ink),
+    calc(var(--px) * 67) calc(var(--px) * 3) 0 0 var(--shion-ink),
+    calc(var(--px) * 68) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 69) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 70) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 71) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 72) calc(var(--px) * 3) 0 0 var(--shion-ink),
+    calc(var(--px) * 68) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 69) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 70) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 71) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 75) calc(var(--px) * 1) 0 0 var(--shion-ink),
+    calc(var(--px) * 76) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 77) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 78) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 79) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 80) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 81) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 82) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 83) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 84) calc(var(--px) * 1) 0 0 var(--shion-ink),
+    calc(var(--px) * 76) calc(var(--px) * 2) 0 0 var(--shion-ink),
+    calc(var(--px) * 77) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 78) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 79) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 80) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 81) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 82) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 83) calc(var(--px) * 2) 0 0 var(--shion-ink),
+    calc(var(--px) * 77) calc(var(--px) * 3) 0 0 var(--shion-ink),
+    calc(var(--px) * 78) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 79) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 80) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 81) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 82) calc(var(--px) * 3) 0 0 var(--shion-ink),
+    calc(var(--px) * 78) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 79) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 80) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 81) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 85) calc(var(--px) * 1) 0 0 var(--shion-ink),
+    calc(var(--px) * 86) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 87) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 88) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 89) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 90) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 91) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 92) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 93) calc(var(--px) * 1) 0 0 var(--shion-fill),
+    calc(var(--px) * 94) calc(var(--px) * 1) 0 0 var(--shion-ink),
+    calc(var(--px) * 86) calc(var(--px) * 2) 0 0 var(--shion-ink),
+    calc(var(--px) * 87) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 88) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 89) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 90) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 91) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 92) calc(var(--px) * 2) 0 0 var(--shion-fill),
+    calc(var(--px) * 93) calc(var(--px) * 2) 0 0 var(--shion-ink),
+    calc(var(--px) * 87) calc(var(--px) * 3) 0 0 var(--shion-ink),
+    calc(var(--px) * 88) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 89) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 90) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 91) calc(var(--px) * 3) 0 0 var(--shion-fill),
+    calc(var(--px) * 92) calc(var(--px) * 3) 0 0 var(--shion-ink),
+    calc(var(--px) * 88) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 89) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 90) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 91) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 13) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 12) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 11) calc(var(--px) * 4) 0 0 var(--shion-ink),
+    calc(var(--px) * 14) calc(var(--px) * 5) 0 0 var(--shion-ink),
+    calc(var(--px) * 13) calc(var(--px) * 5) 0 0 var(--shion-fill),
+    calc(var(--px) * 12) calc(var(--px) * 5) 0 0 var(--shion-fill),
+    calc(var(--px) * 11) calc(var(--px) * 5) 0 0 var(--shion-fill),
+    calc(var(--px) * 10) calc(var(--px) * 5) 0 0 var(--shion-ink),
+    calc(var(--px) * 14) calc(var(--px) * 6) 0 0 var(--shion-ink),
+    calc(var(--px) * 13) calc(var(--px) * 6) 0 0 var(--shion-fill),
+    calc(var(--px) * 12) calc(var(--px) * 6) 0 0 var(--shion-fill),
+    calc(var(--px) * 11) calc(var(--px) * 6) 0 0 var(--shion-fill),
+    calc(var(--px) * 10) calc(var(--px) * 6) 0 0 var(--shion-ink),
+    calc(var(--px) * 14) calc(var(--px) * 7) 0 0 var(--shion-ink),
+    calc(var(--px) * 13) calc(var(--px) * 7) 0 0 var(--shion-fill),
+    calc(var(--px) * 12) calc(var(--px) * 7) 0 0 var(--shion-fill),
+    calc(var(--px) * 11) calc(var(--px) * 7) 0 0 var(--shion-fill),
+    calc(var(--px) * 10) calc(var(--px) * 7) 0 0 var(--shion-ink),
+    calc(var(--px) * 13) calc(var(--px) * 8) 0 0 var(--shion-ink),
+    calc(var(--px) * 12) calc(var(--px) * 8) 0 0 var(--shion-ink),
+    calc(var(--px) * 11) calc(var(--px) * 8) 0 0 var(--shion-ink),
+    calc(var(--px) * 7) calc(var(--px) * 9) 0 0 var(--shion-ink),
+    calc(var(--px) * 6) calc(var(--px) * 9) 0 0 var(--shion-ink),
+    calc(var(--px) * 8) calc(var(--px) * 10) 0 0 var(--shion-ink),
+    calc(var(--px) * 7) calc(var(--px) * 10) 0 0 var(--shion-fill),
+    calc(var(--px) * 6) calc(var(--px) * 10) 0 0 var(--shion-fill),
+    calc(var(--px) * 5) calc(var(--px) * 10) 0 0 var(--shion-ink),
+    calc(var(--px) * 8) calc(var(--px) * 11) 0 0 var(--shion-ink),
+    calc(var(--px) * 7) calc(var(--px) * 11) 0 0 var(--shion-fill),
+    calc(var(--px) * 6) calc(var(--px) * 11) 0 0 var(--shion-fill),
+    calc(var(--px) * 5) calc(var(--px) * 11) 0 0 var(--shion-ink),
+    calc(var(--px) * 7) calc(var(--px) * 12) 0 0 var(--shion-ink),
+    calc(var(--px) * 6) calc(var(--px) * 12) 0 0 var(--shion-ink),
+    calc(var(--px) * 2) calc(var(--px) * 13) 0 0 var(--shion-ink),
+    calc(var(--px) * 3) calc(var(--px) * 14) 0 0 var(--shion-ink),
+    calc(var(--px) * 2) calc(var(--px) * 14) 0 0 var(--shion-fill),
+    calc(var(--px) * 1) calc(var(--px) * 14) 0 0 var(--shion-ink),
+    calc(var(--px) * 2) calc(var(--px) * 15) 0 0 var(--shion-ink),
+    calc(var(--px) * 75) calc(var(--px) * 2) 0 0 var(--shion-shadow),
+    calc(var(--px) * 74) calc(var(--px) * 3) 0 0 var(--shion-shadow),
+    calc(var(--px) * 4) calc(var(--px) * 15) 0 0 var(--shion-shadow),
+    calc(var(--px) * 3) calc(var(--px) * 16) 0 0 var(--shion-shadow),
+    calc(var(--px) * 24) calc(var(--px) * 2) 0 0 var(--shion-shadow),
+    calc(var(--px) * 35) calc(var(--px) * 2) 0 0 var(--shion-shadow),
+    calc(var(--px) * 59) calc(var(--px) * 5) 0 0 var(--shion-shadow),
+    calc(var(--px) * 62) calc(var(--px) * 4) 0 0 var(--shion-shadow),
+    calc(var(--px) * 73) calc(var(--px) * 4) 0 0 var(--shion-shadow),
+    calc(var(--px) * 8) calc(var(--px) * 12) 0 0 var(--shion-shadow),
+    calc(var(--px) * 22) calc(var(--px) * 4) 0 0 var(--shion-shadow),
+    calc(var(--px) * 23) calc(var(--px) * 3) 0 0 var(--shion-shadow),
+    calc(var(--px) * 34) calc(var(--px) * 3) 0 0 var(--shion-shadow),
+    calc(var(--px) * 14) calc(var(--px) * 9) 0 0 var(--shion-shadow),
+    calc(var(--px) * 50) calc(var(--px) * 5) 0 0 var(--shion-shadow),
+    calc(var(--px) * 61) calc(var(--px) * 5) 0 0 var(--shion-shadow),
+    calc(var(--px) * 72) calc(var(--px) * 5) 0 0 var(--shion-shadow),
+    calc(var(--px) * 21) calc(var(--px) * 5) 0 0 var(--shion-shadow),
+    calc(var(--px) * 64) calc(var(--px) * 3) 0 0 var(--shion-shadow),
+    calc(var(--px) * 54) calc(var(--px) * 2) 0 0 var(--shion-shadow),
+    calc(var(--px) * 65) calc(var(--px) * 2) 0 0 var(--shion-shadow),
+    calc(var(--px) * 89) calc(var(--px) * 5) 0 0 var(--shion-shadow),
+    calc(var(--px) * 52) calc(var(--px) * 4) 0 0 var(--shion-shadow),
+    calc(var(--px) * 63) calc(var(--px) * 4) 0 0 var(--shion-shadow),
+    calc(var(--px) * 53) calc(var(--px) * 3) 0 0 var(--shion-shadow),
+    calc(var(--px) * 91) calc(var(--px) * 5) 0 0 var(--shion-shadow),
+    calc(var(--px) * 29) calc(var(--px) * 5) 0 0 var(--shion-shadow),
+    calc(var(--px) * 40) calc(var(--px) * 5) 0 0 var(--shion-shadow),
+    calc(var(--px) * 51) calc(var(--px) * 5) 0 0 var(--shion-shadow),
+    calc(var(--px) * 83) calc(var(--px) * 3) 0 0 var(--shion-shadow),
+    calc(var(--px) * 94) calc(var(--px) * 3) 0 0 var(--shion-shadow),
+    calc(var(--px) * 43) calc(var(--px) * 3) 0 0 var(--shion-shadow),
+    calc(var(--px) * 44) calc(var(--px) * 2) 0 0 var(--shion-shadow),
+    calc(var(--px) * 81) calc(var(--px) * 5) 0 0 var(--shion-shadow),
+    calc(var(--px) * 92) calc(var(--px) * 5) 0 0 var(--shion-shadow),
+    calc(var(--px) * 82) calc(var(--px) * 4) 0 0 var(--shion-shadow),
+    calc(var(--px) * 42) calc(var(--px) * 4) 0 0 var(--shion-shadow),
+    calc(var(--px) * 7) calc(var(--px) * 13) 0 0 var(--shion-shadow),
+    calc(var(--px) * 12) calc(var(--px) * 9) 0 0 var(--shion-shadow),
+    calc(var(--px) * 15) calc(var(--px) * 6) 0 0 var(--shion-shadow),
+    calc(var(--px) * 70) calc(var(--px) * 5) 0 0 var(--shion-shadow),
+    calc(var(--px) * 19) calc(var(--px) * 5) 0 0 var(--shion-shadow),
+    calc(var(--px) * 33) calc(var(--px) * 4) 0 0 var(--shion-shadow),
+    calc(var(--px) * 30) calc(var(--px) * 5) 0 0 var(--shion-shadow),
+    calc(var(--px) * 73) calc(var(--px) * 3) 0 0 var(--shion-shadow),
+    calc(var(--px) * 84) calc(var(--px) * 3) 0 0 var(--shion-shadow),
+    calc(var(--px) * 32) calc(var(--px) * 5) 0 0 var(--shion-shadow),
+    calc(var(--px) * 34) calc(var(--px) * 2) 0 0 var(--shion-shadow),
+    calc(var(--px) * 9) calc(var(--px) * 12) 0 0 var(--shion-shadow),
+    calc(var(--px) * 71) calc(var(--px) * 5) 0 0 var(--shion-shadow),
+    calc(var(--px) * 72) calc(var(--px) * 4) 0 0 var(--shion-shadow),
+    calc(var(--px) * 25) calc(var(--px) * 2) 0 0 var(--shion-shadow),
+    calc(var(--px) * 13) calc(var(--px) * 9) 0 0 var(--shion-shadow),
+    calc(var(--px) * 49) calc(var(--px) * 5) 0 0 var(--shion-shadow),
+    calc(var(--px) * 60) calc(var(--px) * 5) 0 0 var(--shion-shadow),
+    calc(var(--px) * 95) calc(var(--px) * 2) 0 0 var(--shion-shadow),
+    calc(var(--px) * 23) calc(var(--px) * 4) 0 0 var(--shion-shadow),
+    calc(var(--px) * 55) calc(var(--px) * 2) 0 0 var(--shion-shadow),
+    calc(var(--px) * 63) calc(var(--px) * 3) 0 0 var(--shion-shadow),
+    calc(var(--px) * 93) calc(var(--px) * 4) 0 0 var(--shion-shadow),
+    calc(var(--px) * 79) calc(var(--px) * 5) 0 0 var(--shion-shadow),
+    calc(var(--px) * 39) calc(var(--px) * 5) 0 0 var(--shion-shadow),
+    calc(var(--px) * 53) calc(var(--px) * 4) 0 0 var(--shion-shadow),
+    calc(var(--px) * 74) calc(var(--px) * 2) 0 0 var(--shion-shadow),
+    calc(var(--px) * 85) calc(var(--px) * 2) 0 0 var(--shion-shadow),
+    calc(var(--px) * 3) calc(var(--px) * 15) 0 0 var(--shion-shadow),
+    calc(var(--px) * 41) calc(var(--px) * 5) 0 0 var(--shion-shadow),
+    calc(var(--px) * 15) calc(var(--px) * 8) 0 0 var(--shion-shadow),
+    calc(var(--px) * 14) calc(var(--px) * 8) 0 0 var(--shion-shadow),
+    calc(var(--px) * 24) calc(var(--px) * 3) 0 0 var(--shion-shadow),
+    calc(var(--px) * 32) calc(var(--px) * 4) 0 0 var(--shion-shadow),
+    calc(var(--px) * 62) calc(var(--px) * 5) 0 0 var(--shion-shadow),
+    calc(var(--px) * 64) calc(var(--px) * 2) 0 0 var(--shion-shadow),
+    calc(var(--px) * 9) calc(var(--px) * 11) 0 0 var(--shion-shadow),
+    calc(var(--px) * 8) calc(var(--px) * 13) 0 0 var(--shion-shadow),
+    calc(var(--px) * 22) calc(var(--px) * 5) 0 0 var(--shion-shadow),
+    calc(var(--px) * 20) calc(var(--px) * 5) 0 0 var(--shion-shadow),
+    calc(var(--px) * 90) calc(var(--px) * 5) 0 0 var(--shion-shadow),
+    calc(var(--px) * 54) calc(var(--px) * 3) 0 0 var(--shion-shadow),
+    calc(var(--px) * 94) calc(var(--px) * 2) 0 0 var(--shion-shadow),
+    calc(var(--px) * 93) calc(var(--px) * 3) 0 0 var(--shion-shadow),
+    calc(var(--px) * 52) calc(var(--px) * 5) 0 0 var(--shion-shadow),
+    calc(var(--px) * 92) calc(var(--px) * 4) 0 0 var(--shion-shadow),
+    calc(var(--px) * 45) calc(var(--px) * 2) 0 0 var(--shion-shadow),
+    calc(var(--px) * 69) calc(var(--px) * 5) 0 0 var(--shion-shadow),
+    calc(var(--px) * 83) calc(var(--px) * 4) 0 0 var(--shion-shadow),
+    calc(var(--px) * 80) calc(var(--px) * 5) 0 0 var(--shion-shadow),
+    calc(var(--px) * 43) calc(var(--px) * 4) 0 0 var(--shion-shadow),
+    calc(var(--px) * 33) calc(var(--px) * 3) 0 0 var(--shion-shadow),
+    calc(var(--px) * 44) calc(var(--px) * 3) 0 0 var(--shion-shadow),
+    calc(var(--px) * 84) calc(var(--px) * 2) 0 0 var(--shion-shadow),
+    calc(var(--px) * 82) calc(var(--px) * 5) 0 0 var(--shion-shadow),
+    calc(var(--px) * 31) calc(var(--px) * 5) 0 0 var(--shion-shadow),
+    calc(var(--px) * 42) calc(var(--px) * 5) 0 0 var(--shion-shadow),
+    calc(var(--px) * 15) calc(var(--px) * 7) 0 0 var(--shion-shadow);
+}
+.shion-icon.is-waiting::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--shion-icon-px) * -1);
+  top: calc(var(--shion-icon-px) * -1);
+  width: var(--shion-icon-px);
+  height: var(--shion-icon-px);
+  pointer-events: none;
+  box-shadow:
+    calc(var(--shion-icon-px) * 3) calc(var(--shion-icon-px) * 1) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 4) calc(var(--shion-icon-px) * 1) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 5) calc(var(--shion-icon-px) * 1) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 6) calc(var(--shion-icon-px) * 1) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 7) calc(var(--shion-icon-px) * 1) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 2) calc(var(--shion-icon-px) * 2) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 3) calc(var(--shion-icon-px) * 2) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 4) calc(var(--shion-icon-px) * 2) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 5) calc(var(--shion-icon-px) * 2) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 6) calc(var(--shion-icon-px) * 2) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 7) calc(var(--shion-icon-px) * 2) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 8) calc(var(--shion-icon-px) * 2) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 1) calc(var(--shion-icon-px) * 3) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 2) calc(var(--shion-icon-px) * 3) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 3) calc(var(--shion-icon-px) * 3) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 4) calc(var(--shion-icon-px) * 3) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 5) calc(var(--shion-icon-px) * 3) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 6) calc(var(--shion-icon-px) * 3) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 7) calc(var(--shion-icon-px) * 3) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 8) calc(var(--shion-icon-px) * 3) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 9) calc(var(--shion-icon-px) * 3) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 1) calc(var(--shion-icon-px) * 4) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 2) calc(var(--shion-icon-px) * 4) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 3) calc(var(--shion-icon-px) * 4) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 4) calc(var(--shion-icon-px) * 4) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 5) calc(var(--shion-icon-px) * 4) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 6) calc(var(--shion-icon-px) * 4) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 7) calc(var(--shion-icon-px) * 4) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 8) calc(var(--shion-icon-px) * 4) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 9) calc(var(--shion-icon-px) * 4) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 1) calc(var(--shion-icon-px) * 5) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 2) calc(var(--shion-icon-px) * 5) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 3) calc(var(--shion-icon-px) * 5) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 4) calc(var(--shion-icon-px) * 5) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 5) calc(var(--shion-icon-px) * 5) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 6) calc(var(--shion-icon-px) * 5) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 7) calc(var(--shion-icon-px) * 5) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 8) calc(var(--shion-icon-px) * 5) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 9) calc(var(--shion-icon-px) * 5) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 1) calc(var(--shion-icon-px) * 6) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 2) calc(var(--shion-icon-px) * 6) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 3) calc(var(--shion-icon-px) * 6) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 4) calc(var(--shion-icon-px) * 6) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 5) calc(var(--shion-icon-px) * 6) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 6) calc(var(--shion-icon-px) * 6) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 7) calc(var(--shion-icon-px) * 6) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 8) calc(var(--shion-icon-px) * 6) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 9) calc(var(--shion-icon-px) * 6) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 1) calc(var(--shion-icon-px) * 7) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 2) calc(var(--shion-icon-px) * 7) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 3) calc(var(--shion-icon-px) * 7) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 4) calc(var(--shion-icon-px) * 7) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 5) calc(var(--shion-icon-px) * 7) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 6) calc(var(--shion-icon-px) * 7) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 7) calc(var(--shion-icon-px) * 7) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 8) calc(var(--shion-icon-px) * 7) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 9) calc(var(--shion-icon-px) * 7) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 2) calc(var(--shion-icon-px) * 8) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 3) calc(var(--shion-icon-px) * 8) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 4) calc(var(--shion-icon-px) * 8) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 5) calc(var(--shion-icon-px) * 8) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 6) calc(var(--shion-icon-px) * 8) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 7) calc(var(--shion-icon-px) * 8) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 8) calc(var(--shion-icon-px) * 8) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 3) calc(var(--shion-icon-px) * 9) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 4) calc(var(--shion-icon-px) * 9) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 5) calc(var(--shion-icon-px) * 9) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 6) calc(var(--shion-icon-px) * 9) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 7) calc(var(--shion-icon-px) * 9) 0 0 var(--shion-ink);
+}
+.shion-icon.is-working::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--shion-icon-px) * -1);
+  top: calc(var(--shion-icon-px) * -1);
+  width: var(--shion-icon-px);
+  height: var(--shion-icon-px);
+  pointer-events: none;
+  box-shadow:
+    calc(var(--shion-icon-px) * 3) calc(var(--shion-icon-px) * 1) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 4) calc(var(--shion-icon-px) * 1) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 5) calc(var(--shion-icon-px) * 1) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 6) calc(var(--shion-icon-px) * 1) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 7) calc(var(--shion-icon-px) * 1) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 2) calc(var(--shion-icon-px) * 2) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 3) calc(var(--shion-icon-px) * 2) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 4) calc(var(--shion-icon-px) * 2) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 5) calc(var(--shion-icon-px) * 2) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 6) calc(var(--shion-icon-px) * 2) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 7) calc(var(--shion-icon-px) * 2) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 8) calc(var(--shion-icon-px) * 2) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 1) calc(var(--shion-icon-px) * 3) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 2) calc(var(--shion-icon-px) * 3) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 3) calc(var(--shion-icon-px) * 3) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 4) calc(var(--shion-icon-px) * 3) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 5) calc(var(--shion-icon-px) * 3) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 6) calc(var(--shion-icon-px) * 3) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 7) calc(var(--shion-icon-px) * 3) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 8) calc(var(--shion-icon-px) * 3) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 9) calc(var(--shion-icon-px) * 3) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 1) calc(var(--shion-icon-px) * 4) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 2) calc(var(--shion-icon-px) * 4) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 3) calc(var(--shion-icon-px) * 4) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 4) calc(var(--shion-icon-px) * 4) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 5) calc(var(--shion-icon-px) * 4) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 6) calc(var(--shion-icon-px) * 4) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 7) calc(var(--shion-icon-px) * 4) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 8) calc(var(--shion-icon-px) * 4) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 9) calc(var(--shion-icon-px) * 4) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 1) calc(var(--shion-icon-px) * 5) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 2) calc(var(--shion-icon-px) * 5) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 3) calc(var(--shion-icon-px) * 5) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 4) calc(var(--shion-icon-px) * 5) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 5) calc(var(--shion-icon-px) * 5) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 6) calc(var(--shion-icon-px) * 5) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 7) calc(var(--shion-icon-px) * 5) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 8) calc(var(--shion-icon-px) * 5) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 9) calc(var(--shion-icon-px) * 5) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 1) calc(var(--shion-icon-px) * 6) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 2) calc(var(--shion-icon-px) * 6) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 3) calc(var(--shion-icon-px) * 6) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 4) calc(var(--shion-icon-px) * 6) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 5) calc(var(--shion-icon-px) * 6) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 6) calc(var(--shion-icon-px) * 6) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 7) calc(var(--shion-icon-px) * 6) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 8) calc(var(--shion-icon-px) * 6) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 9) calc(var(--shion-icon-px) * 6) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 1) calc(var(--shion-icon-px) * 7) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 2) calc(var(--shion-icon-px) * 7) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 3) calc(var(--shion-icon-px) * 7) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 4) calc(var(--shion-icon-px) * 7) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 5) calc(var(--shion-icon-px) * 7) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 6) calc(var(--shion-icon-px) * 7) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 7) calc(var(--shion-icon-px) * 7) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 8) calc(var(--shion-icon-px) * 7) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 9) calc(var(--shion-icon-px) * 7) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 2) calc(var(--shion-icon-px) * 8) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 3) calc(var(--shion-icon-px) * 8) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 4) calc(var(--shion-icon-px) * 8) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 5) calc(var(--shion-icon-px) * 8) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 6) calc(var(--shion-icon-px) * 8) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 7) calc(var(--shion-icon-px) * 8) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 8) calc(var(--shion-icon-px) * 8) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 3) calc(var(--shion-icon-px) * 9) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 4) calc(var(--shion-icon-px) * 9) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 5) calc(var(--shion-icon-px) * 9) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 6) calc(var(--shion-icon-px) * 9) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 7) calc(var(--shion-icon-px) * 9) 0 0 var(--shion-ink);
+}
+.shion-icon.is-done::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--shion-icon-px) * -1);
+  top: calc(var(--shion-icon-px) * -1);
+  width: var(--shion-icon-px);
+  height: var(--shion-icon-px);
+  pointer-events: none;
+  box-shadow:
+    calc(var(--shion-icon-px) * 3) calc(var(--shion-icon-px) * 1) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 4) calc(var(--shion-icon-px) * 1) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 5) calc(var(--shion-icon-px) * 1) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 6) calc(var(--shion-icon-px) * 1) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 7) calc(var(--shion-icon-px) * 1) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 2) calc(var(--shion-icon-px) * 2) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 3) calc(var(--shion-icon-px) * 2) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 4) calc(var(--shion-icon-px) * 2) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 5) calc(var(--shion-icon-px) * 2) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 6) calc(var(--shion-icon-px) * 2) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 7) calc(var(--shion-icon-px) * 2) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 8) calc(var(--shion-icon-px) * 2) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 1) calc(var(--shion-icon-px) * 3) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 2) calc(var(--shion-icon-px) * 3) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 3) calc(var(--shion-icon-px) * 3) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 4) calc(var(--shion-icon-px) * 3) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 5) calc(var(--shion-icon-px) * 3) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 6) calc(var(--shion-icon-px) * 3) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 7) calc(var(--shion-icon-px) * 3) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 8) calc(var(--shion-icon-px) * 3) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 9) calc(var(--shion-icon-px) * 3) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 1) calc(var(--shion-icon-px) * 4) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 2) calc(var(--shion-icon-px) * 4) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 3) calc(var(--shion-icon-px) * 4) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 4) calc(var(--shion-icon-px) * 4) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 5) calc(var(--shion-icon-px) * 4) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 6) calc(var(--shion-icon-px) * 4) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 7) calc(var(--shion-icon-px) * 4) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 8) calc(var(--shion-icon-px) * 4) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 9) calc(var(--shion-icon-px) * 4) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 1) calc(var(--shion-icon-px) * 5) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 2) calc(var(--shion-icon-px) * 5) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 3) calc(var(--shion-icon-px) * 5) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 4) calc(var(--shion-icon-px) * 5) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 5) calc(var(--shion-icon-px) * 5) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 6) calc(var(--shion-icon-px) * 5) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 7) calc(var(--shion-icon-px) * 5) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 8) calc(var(--shion-icon-px) * 5) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 9) calc(var(--shion-icon-px) * 5) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 1) calc(var(--shion-icon-px) * 6) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 2) calc(var(--shion-icon-px) * 6) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 3) calc(var(--shion-icon-px) * 6) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 4) calc(var(--shion-icon-px) * 6) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 5) calc(var(--shion-icon-px) * 6) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 6) calc(var(--shion-icon-px) * 6) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 7) calc(var(--shion-icon-px) * 6) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 8) calc(var(--shion-icon-px) * 6) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 9) calc(var(--shion-icon-px) * 6) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 1) calc(var(--shion-icon-px) * 7) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 2) calc(var(--shion-icon-px) * 7) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 3) calc(var(--shion-icon-px) * 7) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 4) calc(var(--shion-icon-px) * 7) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 5) calc(var(--shion-icon-px) * 7) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 6) calc(var(--shion-icon-px) * 7) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 7) calc(var(--shion-icon-px) * 7) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 8) calc(var(--shion-icon-px) * 7) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 9) calc(var(--shion-icon-px) * 7) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 2) calc(var(--shion-icon-px) * 8) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 3) calc(var(--shion-icon-px) * 8) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 4) calc(var(--shion-icon-px) * 8) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 5) calc(var(--shion-icon-px) * 8) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 6) calc(var(--shion-icon-px) * 8) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 7) calc(var(--shion-icon-px) * 8) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 8) calc(var(--shion-icon-px) * 8) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 3) calc(var(--shion-icon-px) * 9) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 4) calc(var(--shion-icon-px) * 9) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 5) calc(var(--shion-icon-px) * 9) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 6) calc(var(--shion-icon-px) * 9) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 7) calc(var(--shion-icon-px) * 9) 0 0 var(--shion-ink);
+}
+.shion-icon.is-error::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--shion-icon-px) * -1);
+  top: calc(var(--shion-icon-px) * -1);
+  width: var(--shion-icon-px);
+  height: var(--shion-icon-px);
+  pointer-events: none;
+  box-shadow:
+    calc(var(--shion-icon-px) * 3) calc(var(--shion-icon-px) * 1) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 4) calc(var(--shion-icon-px) * 1) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 5) calc(var(--shion-icon-px) * 1) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 6) calc(var(--shion-icon-px) * 1) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 7) calc(var(--shion-icon-px) * 1) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 2) calc(var(--shion-icon-px) * 2) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 3) calc(var(--shion-icon-px) * 2) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 4) calc(var(--shion-icon-px) * 2) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 5) calc(var(--shion-icon-px) * 2) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 6) calc(var(--shion-icon-px) * 2) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 7) calc(var(--shion-icon-px) * 2) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 8) calc(var(--shion-icon-px) * 2) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 1) calc(var(--shion-icon-px) * 3) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 2) calc(var(--shion-icon-px) * 3) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 3) calc(var(--shion-icon-px) * 3) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 4) calc(var(--shion-icon-px) * 3) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 5) calc(var(--shion-icon-px) * 3) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 6) calc(var(--shion-icon-px) * 3) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 7) calc(var(--shion-icon-px) * 3) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 8) calc(var(--shion-icon-px) * 3) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 9) calc(var(--shion-icon-px) * 3) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 1) calc(var(--shion-icon-px) * 4) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 2) calc(var(--shion-icon-px) * 4) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 3) calc(var(--shion-icon-px) * 4) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 4) calc(var(--shion-icon-px) * 4) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 5) calc(var(--shion-icon-px) * 4) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 6) calc(var(--shion-icon-px) * 4) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 7) calc(var(--shion-icon-px) * 4) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 8) calc(var(--shion-icon-px) * 4) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 9) calc(var(--shion-icon-px) * 4) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 1) calc(var(--shion-icon-px) * 5) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 2) calc(var(--shion-icon-px) * 5) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 3) calc(var(--shion-icon-px) * 5) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 4) calc(var(--shion-icon-px) * 5) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 5) calc(var(--shion-icon-px) * 5) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 6) calc(var(--shion-icon-px) * 5) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 7) calc(var(--shion-icon-px) * 5) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 8) calc(var(--shion-icon-px) * 5) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 9) calc(var(--shion-icon-px) * 5) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 1) calc(var(--shion-icon-px) * 6) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 2) calc(var(--shion-icon-px) * 6) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 3) calc(var(--shion-icon-px) * 6) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 4) calc(var(--shion-icon-px) * 6) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 5) calc(var(--shion-icon-px) * 6) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 6) calc(var(--shion-icon-px) * 6) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 7) calc(var(--shion-icon-px) * 6) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 8) calc(var(--shion-icon-px) * 6) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 9) calc(var(--shion-icon-px) * 6) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 1) calc(var(--shion-icon-px) * 7) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 2) calc(var(--shion-icon-px) * 7) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 3) calc(var(--shion-icon-px) * 7) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 4) calc(var(--shion-icon-px) * 7) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 5) calc(var(--shion-icon-px) * 7) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 6) calc(var(--shion-icon-px) * 7) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 7) calc(var(--shion-icon-px) * 7) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 8) calc(var(--shion-icon-px) * 7) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 9) calc(var(--shion-icon-px) * 7) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 2) calc(var(--shion-icon-px) * 8) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 3) calc(var(--shion-icon-px) * 8) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 4) calc(var(--shion-icon-px) * 8) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 5) calc(var(--shion-icon-px) * 8) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 6) calc(var(--shion-icon-px) * 8) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 7) calc(var(--shion-icon-px) * 8) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 8) calc(var(--shion-icon-px) * 8) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 3) calc(var(--shion-icon-px) * 9) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 4) calc(var(--shion-icon-px) * 9) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 5) calc(var(--shion-icon-px) * 9) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 6) calc(var(--shion-icon-px) * 9) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 7) calc(var(--shion-icon-px) * 9) 0 0 var(--shion-ink);
+}
+.shion-icon.is-idle::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--shion-icon-px) * -1);
+  top: calc(var(--shion-icon-px) * -1);
+  width: var(--shion-icon-px);
+  height: var(--shion-icon-px);
+  pointer-events: none;
+  box-shadow:
+    calc(var(--shion-icon-px) * 3) calc(var(--shion-icon-px) * 1) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 4) calc(var(--shion-icon-px) * 1) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 5) calc(var(--shion-icon-px) * 1) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 6) calc(var(--shion-icon-px) * 1) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 7) calc(var(--shion-icon-px) * 1) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 2) calc(var(--shion-icon-px) * 2) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 3) calc(var(--shion-icon-px) * 2) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 4) calc(var(--shion-icon-px) * 2) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 5) calc(var(--shion-icon-px) * 2) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 6) calc(var(--shion-icon-px) * 2) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 7) calc(var(--shion-icon-px) * 2) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 8) calc(var(--shion-icon-px) * 2) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 1) calc(var(--shion-icon-px) * 3) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 2) calc(var(--shion-icon-px) * 3) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 3) calc(var(--shion-icon-px) * 3) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 4) calc(var(--shion-icon-px) * 3) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 5) calc(var(--shion-icon-px) * 3) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 6) calc(var(--shion-icon-px) * 3) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 7) calc(var(--shion-icon-px) * 3) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 8) calc(var(--shion-icon-px) * 3) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 9) calc(var(--shion-icon-px) * 3) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 1) calc(var(--shion-icon-px) * 4) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 2) calc(var(--shion-icon-px) * 4) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 3) calc(var(--shion-icon-px) * 4) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 4) calc(var(--shion-icon-px) * 4) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 5) calc(var(--shion-icon-px) * 4) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 6) calc(var(--shion-icon-px) * 4) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 7) calc(var(--shion-icon-px) * 4) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 8) calc(var(--shion-icon-px) * 4) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 9) calc(var(--shion-icon-px) * 4) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 1) calc(var(--shion-icon-px) * 5) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 2) calc(var(--shion-icon-px) * 5) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 3) calc(var(--shion-icon-px) * 5) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 4) calc(var(--shion-icon-px) * 5) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 5) calc(var(--shion-icon-px) * 5) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 6) calc(var(--shion-icon-px) * 5) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 7) calc(var(--shion-icon-px) * 5) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 8) calc(var(--shion-icon-px) * 5) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 9) calc(var(--shion-icon-px) * 5) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 1) calc(var(--shion-icon-px) * 6) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 2) calc(var(--shion-icon-px) * 6) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 3) calc(var(--shion-icon-px) * 6) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 4) calc(var(--shion-icon-px) * 6) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 5) calc(var(--shion-icon-px) * 6) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 6) calc(var(--shion-icon-px) * 6) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 7) calc(var(--shion-icon-px) * 6) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 8) calc(var(--shion-icon-px) * 6) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 9) calc(var(--shion-icon-px) * 6) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 1) calc(var(--shion-icon-px) * 7) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 2) calc(var(--shion-icon-px) * 7) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 3) calc(var(--shion-icon-px) * 7) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 4) calc(var(--shion-icon-px) * 7) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 5) calc(var(--shion-icon-px) * 7) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 6) calc(var(--shion-icon-px) * 7) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 7) calc(var(--shion-icon-px) * 7) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 8) calc(var(--shion-icon-px) * 7) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 9) calc(var(--shion-icon-px) * 7) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 2) calc(var(--shion-icon-px) * 8) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 3) calc(var(--shion-icon-px) * 8) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 4) calc(var(--shion-icon-px) * 8) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 5) calc(var(--shion-icon-px) * 8) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 6) calc(var(--shion-icon-px) * 8) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 7) calc(var(--shion-icon-px) * 8) 0 0 var(--shion-state),
+    calc(var(--shion-icon-px) * 8) calc(var(--shion-icon-px) * 8) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 3) calc(var(--shion-icon-px) * 9) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 4) calc(var(--shion-icon-px) * 9) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 5) calc(var(--shion-icon-px) * 9) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 6) calc(var(--shion-icon-px) * 9) 0 0 var(--shion-ink),
+    calc(var(--shion-icon-px) * 7) calc(var(--shion-icon-px) * 9) 0 0 var(--shion-ink);
+}

@@ -1,0 +1,27 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: transparent; }
+  img { position: absolute; inset: 0; width: 100%; height: 100%; display: none; image-rendering: pixelated; }
+  img.on { display: block; }
+  /* Designs face the right screen edge; mirror them when docked on the left. */
+  body.left img.edge { transform: scaleX(-1); }
+</style>
+</head>
+<body>
+  <img id="peek" class="edge on" src="peek.svg" alt="">
+  <img id="working" class="edge" src="working.svg" alt="">
+  <img id="done" class="edge" src="done.svg" alt="">
+  <img id="needs-input" class="edge" src="needs-input.svg" alt="">
+  <img id="error" class="edge" src="error.svg" alt="">
+  <img id="idle" src="idle.svg" alt="">
+<script>
+  function show(id) {
+    document.querySelectorAll('img').forEach(function (i) { i.classList.toggle('on', i.id === id); });
+  }
+  function side(s) { document.body.className = s; }
+</script>
+</body>
+</html>

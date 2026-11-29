@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="shion-ui.css">
+<style>
+  html, body { margin: 0; background: transparent !important; overflow: hidden; }
+  /* Room around the components for tails, cloud puffs and hard shadows. */
+  #root { width: max-content; display: inline-flex; flex-direction: column; gap: 10px; padding: 28px; box-sizing: border-box; }
+  #root.tail-right { align-items: flex-end; }
+  #root.tail-left { align-items: flex-start; }
+  #root:empty { padding: 0; }
+  a { cursor: pointer; }
+  /* The thought cloud trails puffs downward; keep them clear of the next component. */
+  #root > .shion-thought:not(:last-child) { margin-bottom: 18px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+// Builds Shion's UI from the design's markup (shion-ui.css). Swift calls render(state);
+// clicks and the rendered size go back through window.webkit.messageHandlers.shion.
+const root = document.getElementById('root');
+
+function esc(s) { const d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; }
+function tag(src) { return `<span class="shion-tag" data-source="${src}">${src}</span>`; }
+function icon(kind) { return `<span class="shion-icon is-${kind}" aria-hidden="true"></span>`; }
+function post(type, extra) { window.webkit.messageHandlers.shion.postMessage(Object.assign({ type }, extra || {})); }
+
+function names(list, cls, max) {
+  const shown = list.slice(0, max).map(s =>
+    `<li class="${cls}__name">${tag(s.src)}<span>${esc(s.title)}</span></li>`).join('');
+  const more = list.length > max ? `<li class="shion-more">+${list.length - max}</li>` : '';
+  return `<ul class="${cls}__names">${shown}${more}</ul>`;
+}
+
+function bubble(b, tail) {
+  const n = b.sessions.length;
+  const title = b.error
+    ? (n > 1 ? `<span class="shion-bubble__count">${n}</span> oturumda sorun` : 'Bir sorun çıktı')
+    : (n > 1 ? `<span class="shion-bubble__count">${n}</span> oturum bitti` : 'Bitti!');
+  return `<div class="shion-bubble tail-${tail}${b.error ? ' is-error' : ''}${n > 1 ? ' is-multi' : ''}" role="status">
+    <div class="shion-bubble__head">${icon(b.error ? 'error' : 'done')}<strong class="shion-bubble__title">${title}</strong></div>
+    ${names(b.sessions, 'shion-bubble', 2)}</div>`;
+}
+
+function thought(t, tail) {
+  return `<div class="shion-thought tail-${tail}" role="status">
+    <div class="shion-thought__head">${icon('working')}<span class="shion-thought__title">Çalışıyorum…</span></div>
+    ${names(t.sessions, 'shion-thought', 3)}</div>`;
+}
+
+function card(c, total, first) {
+  const perm = c.command != null || c.label;
+  const count = first && total > 1 ? `<span class="shion-stack-count">${total} bekliyor</span>` : '';
+  const permission = perm
+    ? `<p class="shion-input-card__label">${esc(c.label || '')}</p>` +
+      (c.command != null ? `<pre class="shion-input-card__command"><code>${esc(c.command)}</code></pre>` : '')
+    : '';
+  return `<section class="shion-input-card${perm ? ' is-permission' : ''}" role="alertdialog">
+    <div class="shion-input-card__head">${icon('waiting')}${tag(c.src)}
+      <h2 class="shion-input-card__title">${esc(c.title)}</h2>${count}
+      <button class="shion-input-card__close" type="button" aria-label="Kapat" data-act="dismiss" data-id="${esc(c.id)}">✕</button>
+    </div>
+    <p class="shion-input-card__question">${esc(c.question)}</p>${permission}
+    <div class="shion-input-card__actions"><a class="shion-btn" data-act="open" data-id="${esc(c.id)}">Oturuma git ▸</a></div>
+  </section>`;
+}
+
+function list(l) {
+  const total = l.groups.reduce((n, g) => n + g.rows.length, 0);
+  const groups = l.groups.filter(g => g.rows.length).map(g => `
+    <section class="shion-list__group is-${g.key}">
+      <h3 class="shion-list__group-title">${icon(g.key)}<span class="shion-list__group-label">${esc(g.label)}</span><span class="shion-list__group-count">${g.rows.length}</span></h3>
+      <ul class="shion-list__rows">${g.rows.map(r => `<li><a class="shion-list__row" data-act="open" data-id="${esc(r.id)}">${icon(r.icon)}${tag(r.src)}<span class="shion-list__name">${esc(r.title)}</span><time class="shion-list__time">${esc(r.time)}</time></a></li>`).join('')}</ul>
+    </section>`).join('');
+  return `<nav class="shion-list${total ? '' : ' is-empty'}" aria-label="Claude oturumları">
+    <header class="shion-list__header"><h2 class="shion-list__heading">Oturumlar</h2><span class="shion-list__total">${total} oturum</span></header>
+    <div class="shion-list__body">${groups}</div>
+    <div class="shion-list__empty">${icon('idle')}<p>Şu an takip ettiğim oturum yok</p><p class="shion-list__empty-hint">Yeni bir Claude oturumu açtığında burada görünürüm.</p></div>
+  </nav>`;
+}
+
+function render(state) {
+  const tail = state.tail || 'right';
+  root.className = 'tail-' + tail;
+  let html = '';
+  if (state.thought) html += thought(state.thought, tail);
+  if (state.bubble) html += bubble(state.bubble, tail);
+  if (state.cards) {
+    const cards = state.cards.slice(0, 3).map((c, i) => card(c, state.cards.length, i === 0)).join('');
+    html += state.cards.length > 1 ? `<div class="shion-input-stack">${cards}</div>` : cards;
+  }
+  if (state.list) html += list(state.list);
+  root.innerHTML = html;
+  // Report size once fonts have loaded. Hidden windows get no animation frames,
+  // so use timers, and don't wait on fonts for more than 300 ms.
+  const fontsReady = Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 300))]);
+  fontsReady.then(() => setTimeout(() => {
+    const r = root.getBoundingClientRect();
+    post('size', { w: Math.ceil(r.width), h: Math.ceil(r.height) });
+  }, 0));
+}
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  e.preventDefault();
+  post(el.dataset.act, { id: el.dataset.id });
+});
+post('ready');
+</script>
+</body>
+</html>

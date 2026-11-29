@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shion · arayüz parçaları</title>
+<link rel="stylesheet" href="shion-ui.css">
+<style>
+body{margin:0;background:#FBF8FF;color:#160E24;font-family:var(--shion-font);font-size:16px;line-height:20px;-webkit-font-smoothing:none}
+.g-wrap{max-width:1360px;margin:0 auto;padding:48px 32px 96px;display:flex;flex-direction:column;gap:56px}
+.g-top h1{font-size:32px;line-height:32px;margin:0 0 12px;font-weight:400}
+.g-top p{margin:0;max-width:820px}
+.g-top code,.g-head code{background:#E9D5FF;padding:0 3px}
+.g-section{display:flex;flex-direction:column;gap:16px}
+.g-head{display:flex;gap:16px;align-items:flex-start}
+.g-head h2{margin:0 0 4px;font-size:16px;font-weight:400;text-transform:uppercase;letter-spacing:1px}
+.g-head p{margin:0;max-width:900px;color:#3B2A5E}
+.g-num{flex:none;width:36px;height:36px;display:grid;place-items:center;background:#160E24;color:#F2C14E}
+.g-pair{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.g-bg{position:relative;display:flex;flex-wrap:wrap;gap:48px 64px;align-items:flex-start;padding:56px 48px 64px}
+.g-light{background:#E7E2EE;background-image:linear-gradient(45deg,#DED8E8 25%,transparent 25%,transparent 75%,#DED8E8 75%),linear-gradient(45deg,#DED8E8 25%,transparent 25%,transparent 75%,#DED8E8 75%);background-size:24px 24px;background-position:0 0,12px 12px}
+.g-dark{background:#0C0814;background-image:linear-gradient(45deg,#141022 25%,transparent 25%,transparent 75%,#141022 75%),linear-gradient(45deg,#141022 25%,transparent 25%,transparent 75%,#141022 75%);background-size:24px 24px;background-position:0 0,12px 12px}
+.g-bglabel{position:absolute;left:12px;top:10px;font-size:16px;color:#6B5F80}
+.g-dark .g-bglabel{color:#9C90B3}
+.g-item{display:flex;padding-right:24px;padding-left:24px}
+.g-code summary{cursor:pointer;color:#5A2BB0}
+.g-code pre{background:#160E24;color:#E9D5FF;padding:12px;overflow:auto;font:inherit;margin:8px 0 0}
+.g-scene{display:flex;flex-direction:column;gap:40px;padding:40px 0}
+.g-edge{display:flex;align-items:flex-end;gap:12px}
+.g-edge.right{justify-content:flex-end}
+.g-edge.left{justify-content:flex-start}
+.g-edge img{image-rendering:pixelated;flex:none}
+.g-edge img.flip{transform:scaleX(-1)}
+.g-legend{display:flex;flex-wrap:wrap;gap:24px;padding:8px 0}
+.g-legend>span{display:flex;align-items:center;gap:8px}
+@media (max-width:900px){.g-pair{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main class="g-wrap">
+<header class="g-top">
+<h1>Shion · arayüz parçaları</h1>
+<p>Tüm parçalar <code>shion-ui.css</code> içinde; bu sayfa sadece galeri. 1 piksel birimi = <code>--px: 3px</code>. Yazı tipi GNU Unifont (OFL 1.1, Türkçe tam: ğ Ğ ş Ş ı İ ö Ö ü Ü ç Ç). JavaScript, CDN ya da harici görsel yok. Değişkenler: {{source}} {{title}} {{question}} {{command}} {{time}} {{count}}.</p>
+</header>
+<section class="g-section"><header class="g-head"><span class="g-num">0</span><div><h2>Sahnede</h2><p>Shion sağ kenarda (kuyruk sağda) ve sol kenarda (kuyruk solda, uygulama karakteri aynalar).</p></div></header><div class="g-scene g-light">
+  <div class="g-edge right"><div class="shion-bubble tail-right" role="status">
+  <div class="shion-bubble__head"><span class="shion-icon is-done" aria-hidden="true"></span><strong class="shion-bubble__title">Bitti!</strong></div>
+  <ul class="shion-bubble__names"><li class="shion-bubble__name"><span class="shion-tag" data-source="CODE">CODE</span><span>ödeme-sayfası düzeltmesi</span></li></ul>
+</div><img src="shion/done.svg" width="120" height="120" alt="Shion el sallıyor"></div>
+  <div class="g-edge right"><div class="shion-thought tail-right" role="status">
+  <div class="shion-thought__head"><span class="shion-icon is-working" aria-hidden="true"></span><span class="shion-thought__title">Çalışıyorum…</span></div>
+  <ul class="shion-thought__names"><li class="shion-thought__name"><span class="shion-tag" data-source="CODE">CODE</span><span>şifre sıfırlama akışı</span></li><li class="shion-thought__name"><span class="shion-tag" data-source="CLAUDE">CLAUDE</span><span>Öğrenci başvuru özetleri</span></li></ul>
+</div><img src="shion/working.svg" width="120" height="120" alt="Shion çalışıyor"></div>
+</div>
+<div class="g-scene g-dark">
+  <div class="g-edge left"><img class="flip" src="shion/error.svg" width="120" height="120" alt="Shion üzgün"><div class="shion-bubble tail-left is-error" role="status">
+  <div class="shion-bubble__head"><span class="shion-icon is-error" aria-hidden="true"></span><strong class="shion-bubble__title">Bir sorun çıktı</strong></div>
+  <ul class="shion-bubble__names"><li class="shion-bubble__name"><span class="shion-tag" data-source="CLAUDE">CLAUDE</span><span>veri-göçü: müşteri şeması</span></li></ul>
+</div></div>
+  <div class="g-edge left"><img class="flip" src="shion/needs-input.svg" width="120" height="120" alt="Shion el kaldırıyor"><section class="shion-input-card is-permission" role="alertdialog" aria-label="Senden bekliyor: Çağrı merkezi sınıflandırıcısı">
+  <div class="shion-input-card__head">
+    <span class="shion-icon is-waiting" aria-hidden="true"></span><span class="shion-tag" data-source="CODE">CODE</span>
+    <h2 class="shion-input-card__title">Çağrı merkezi sınıflandırıcısı</h2>
+    <button class="shion-input-card__close" type="button" aria-label="Kapat">✕</button>
+  </div>
+  <p class="shion-input-card__question">Derlemeyi çalıştırıp çıktıyı kontrol etmem gerekiyor.</p><p class="shion-input-card__label">Bash izni:</p><pre class="shion-input-card__command"><code>npm run build</code></pre>
+  <div class="shion-input-card__actions"><a class="shion-btn" href="#">Oturuma git ▸</a></div>
+</section></div>
+</div><div class="g-legend"><span><span class="shion-icon is-waiting"></span>bekliyor</span><span><span class="shion-icon is-working"></span>çalışıyor</span><span><span class="shion-icon is-done"></span>bitti</span><span><span class="shion-icon is-error"></span>hata</span><span><span class="shion-icon is-idle"></span>boşta</span></div></section><section class="g-section"><header class="g-head"><span class="g-num">1</span><div><h2>Konuşma balonu · bitti</h2><p>Oturum bitince Shion el sallarken ~8 sn görünür. Kuyruk Shion’a bakar: <code>.tail-right</code> (Shion sağ kenarda) / <code>.tail-left</code>.</p></div></header><div class="g-pair">
+  <div class="g-bg g-light"><span class="g-bglabel">açık masaüstü</span><div class="g-item"><div class="shion-bubble tail-right" role="status">
+  <div class="shion-bubble__head"><span class="shion-icon is-done" aria-hidden="true"></span><strong class="shion-bubble__title">Bitti!</strong></div>
+  <ul class="shion-bubble__names"><li class="shion-bubble__name"><span class="shion-tag" data-source="CODE">CODE</span><span>ödeme-sayfası düzeltmesi</span></li></ul>
+</div></div><div class="g-item"><div class="shion-bubble tail-right is-multi" role="status">
+  <div class="shion-bubble__head"><span class="shion-icon is-done" aria-hidden="true"></span><strong class="shion-bubble__title"><span class="shion-bubble__count">3</span> oturum bitti</strong></div>
+  <ul class="shion-bubble__names"><li class="shion-bubble__name"><span class="shion-tag" data-source="CLAUDE">CLAUDE</span><span>Güneş paneli raporu çıkışı</span></li><li class="shion-bubble__name"><span class="shion-tag" data-source="CODE">CODE</span><span>Çağrı merkezi şikâyet sınıflandırıcısı</span></li><li class="shion-more">+1</li></ul>
+</div></div><div class="g-item"><div class="shion-bubble tail-right" role="status">
+  <div class="shion-bubble__head"><span class="shion-icon is-done" aria-hidden="true"></span><strong class="shion-bubble__title">Bitti!</strong></div>
+  <ul class="shion-bubble__names"><li class="shion-bubble__name"><span class="shion-tag" data-source="CLAUDE">CLAUDE</span><span>İstanbul şubesi müşteri anketi özetleri ve öneri raporunun güncellenmesi</span></li></ul>
+</div></div><div class="g-item"><div class="shion-bubble tail-left" role="status">
+  <div class="shion-bubble__head"><span class="shion-icon is-done" aria-hidden="true"></span><strong class="shion-bubble__title">Bitti!</strong></div>
+  <ul class="shion-bubble__names"><li class="shion-bubble__name"><span class="shion-tag" data-source="CODE">CODE</span><span>ölçüm-göstergesi-güncellemesi</span></li></ul>
+</div></div></div>
+  <div class="g-bg g-dark"><span class="g-bglabel">koyu masaüstü</span><div class="g-item"><div class="shion-bubble tail-right" role="status">
+  <div class="shion-bubble__head"><span class="shion-icon is-done" aria-hidden="true"></span><strong class="shion-bubble__title">Bitti!</strong></div>
+  <ul class="shion-bubble__names"><li class="shion-bubble__name"><span class="shion-tag" data-source="CODE">CODE</span><span>ödeme-sayfası düzeltmesi</span></li></ul>
+</div></div><div class="g-item"><div class="shion-bubble tail-right is-multi" role="status">
+  <div class="shion-bubble__head"><span class="shion-icon is-done" aria-hidden="true"></span><strong class="shion-bubble__title"><span class="shion-bubble__count">3</span> oturum bitti</strong></div>
+  <ul class="shion-bubble__names"><li class="shion-bubble__name"><span class="shion-tag" data-source="CLAUDE">CLAUDE</span><span>Güneş paneli raporu çıkışı</span></li><li class="shion-bubble__name"><span class="shion-tag" data-source="CODE">CODE</span><span>Çağrı merkezi şikâyet sınıflandırıcısı</span></li><li class="shion-more">+1</li></ul>
+</div></div><div class="g-item"><div class="shion-bubble tail-right" role="status">
+  <div class="shion-bubble__head"><span class="shion-icon is-done" aria-hidden="true"></span><strong class="shion-bubble__title">Bitti!</strong></div>
+  <ul class="shion-bubble__names"><li class="shion-bubble__name"><span class="shion-tag" data-source="CLAUDE">CLAUDE</span><span>İstanbul şubesi müşteri anketi özetleri ve öneri raporunun güncellenmesi</span></li></ul>
+</div></div><div class="g-item"><div class="shion-bubble tail-left" role="status">
+  <div class="shion-bubble__head"><span class="shion-icon is-done" aria-hidden="true"></span><strong class="shion-bubble__title">Bitti!</strong></div>
+  <ul class="shion-bubble__names"><li class="shion-bubble__name"><span class="shion-tag" data-source="CODE">CODE</span><span>ölçüm-göstergesi-güncellemesi</span></li></ul>
+</div></div></div>
+</div><details class="g-code"><summary>Şablon HTML</summary><pre>&lt;div class=&quot;shion-bubble tail-right&quot; role=&quot;status&quot;&gt;
+  &lt;div class=&quot;shion-bubble__head&quot;&gt;&lt;span class=&quot;shion-icon is-done&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;&lt;strong class=&quot;shion-bubble__title&quot;&gt;Bitti!&lt;/strong&gt;&lt;/div&gt;
+  &lt;ul class=&quot;shion-bubble__names&quot;&gt;&lt;li class=&quot;shion-bubble__name&quot;&gt;&lt;span class=&quot;shion-tag&quot; data-source=&quot;{{source}}&quot;&gt;{{source}}&lt;/span&gt;&lt;span&gt;{{title}}&lt;/span&gt;&lt;/li&gt;&lt;/ul&gt;
+&lt;/div&gt;</pre></details></section><section class="g-section"><header class="g-head"><span class="g-num">2</span><div><h2>Konuşma balonu · hata</h2><p>Aynı yapı, <code>.is-error</code> ile pembe zemin ve kırmızı ✕ rozeti.</p></div></header><div class="g-pair">
+  <div class="g-bg g-light"><span class="g-bglabel">açık masaüstü</span><div class="g-item"><div class="shion-bubble tail-right is-error" role="status">
+  <div class="shion-bubble__head"><span class="shion-icon is-error" aria-hidden="true"></span><strong class="shion-bubble__title">Bir sorun çıktı</strong></div>
+  <ul class="shion-bubble__names"><li class="shion-bubble__name"><span class="shion-tag" data-source="CODE">CODE</span><span>veri-göçü: müşteri şeması</span></li></ul>
+</div></div><div class="g-item"><div class="shion-bubble tail-left is-error" role="status">
+  <div class="shion-bubble__head"><span class="shion-icon is-error" aria-hidden="true"></span><strong class="shion-bubble__title">Bir sorun çıktı</strong></div>
+  <ul class="shion-bubble__names"><li class="shion-bubble__name"><span class="shion-tag" data-source="CLAUDE">CLAUDE</span><span>İstanbul şubesi müşteri anketi özetleri ve öneri raporunun güncellenmesi</span></li></ul>
+</div></div></div>
+  <div class="g-bg g-dark"><span class="g-bglabel">koyu masaüstü</span><div class="g-item"><div class="shion-bubble tail-right is-error" role="status">
+  <div class="shion-bubble__head"><span class="shion-icon is-error" aria-hidden="true"></span><strong class="shion-bubble__title">Bir sorun çıktı</strong></div>
+  <ul class="shion-bubble__names"><li class="shion-bubble__name"><span class="shion-tag" data-source="CODE">CODE</span><span>veri-göçü: müşteri şeması</span></li></ul>
+</div></div><div class="g-item"><div class="shion-bubble tail-left is-error" role="status">
+  <div class="shion-bubble__head"><span class="shion-icon is-error" aria-hidden="true"></span><strong class="shion-bubble__title">Bir sorun çıktı</strong></div>
+  <ul class="shion-bubble__names"><li class="shion-bubble__name"><span class="shion-tag" data-source="CLAUDE">CLAUDE</span><span>İstanbul şubesi müşteri anketi özetleri ve öneri raporunun güncellenmesi</span></li></ul>
+</div></div></div>
+</div><details class="g-code"><summary>Şablon HTML</summary><pre>&lt;div class=&quot;shion-bubble tail-right is-error&quot; role=&quot;status&quot;&gt;
+  &lt;div class=&quot;shion-bubble__head&quot;&gt;&lt;span class=&quot;shion-icon is-error&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;&lt;strong class=&quot;shion-bubble__title&quot;&gt;Bir sorun çıktı&lt;/strong&gt;&lt;/div&gt;
+  &lt;ul class=&quot;shion-bubble__names&quot;&gt;&lt;li class=&quot;shion-bubble__name&quot;&gt;&lt;span class=&quot;shion-tag&quot; data-source=&quot;{{source}}&quot;&gt;{{source}}&lt;/span&gt;&lt;span&gt;{{title}}&lt;/span&gt;&lt;/li&gt;&lt;/ul&gt;
+&lt;/div&gt;</pre></details></section><section class="g-section"><header class="g-head"><span class="g-num">3</span><div><h2>Düşünce balonu · çalışıyor</h2><p>Fareyle Shion’un üstüne gelince. Bulut 240 px sabit; en fazla 3 isim, fazlası “+n”.</p></div></header><div class="g-pair">
+  <div class="g-bg g-light"><span class="g-bglabel">açık masaüstü</span><div class="g-item"><div class="shion-thought tail-right" role="status">
+  <div class="shion-thought__head"><span class="shion-icon is-working" aria-hidden="true"></span><span class="shion-thought__title">Çalışıyorum…</span></div>
+  <ul class="shion-thought__names"><li class="shion-thought__name"><span class="shion-tag" data-source="CODE">CODE</span><span>ödeme-sayfası düzeltmesi</span></li></ul>
+</div></div><div class="g-item"><div class="shion-thought tail-right" role="status">
+  <div class="shion-thought__head"><span class="shion-icon is-working" aria-hidden="true"></span><span class="shion-thought__title">Çalışıyorum…</span></div>
+  <ul class="shion-thought__names"><li class="shion-thought__name"><span class="shion-tag" data-source="CODE">CODE</span><span>şifre sıfırlama akışı</span></li><li class="shion-thought__name"><span class="shion-tag" data-source="CLAUDE">CLAUDE</span><span>Öğrenci başvuru özetleri</span></li><li class="shion-thought__name"><span class="shion-tag" data-source="CODE">CODE</span><span>İş ilanı eşleştirici: puanlama ağırlıkları</span></li><li class="shion-more">+2</li></ul>
+</div></div><div class="g-item"><div class="shion-thought tail-left" role="status">
+  <div class="shion-thought__head"><span class="shion-icon is-working" aria-hidden="true"></span><span class="shion-thought__title">Çalışıyorum…</span></div>
+  <ul class="shion-thought__names"><li class="shion-thought__name"><span class="shion-tag" data-source="CLAUDE">CLAUDE</span><span>Ürün açıklamalarını Türkçeleştirme</span></li></ul>
+</div></div></div>
+  <div class="g-bg g-dark"><span class="g-bglabel">koyu masaüstü</span><div class="g-item"><div class="shion-thought tail-right" role="status">
+  <div class="shion-thought__head"><span class="shion-icon is-working" aria-hidden="true"></span><span class="shion-thought__title">Çalışıyorum…</span></div>
+  <ul class="shion-thought__names"><li class="shion-thought__name"><span class="shion-tag" data-source="CODE">CODE</span><span>ödeme-sayfası düzeltmesi</span></li></ul>
+</div></div><div class="g-item"><div class="shion-thought tail-right" role="status">
+  <div class="shion-thought__head"><span class="shion-icon is-working" aria-hidden="true"></span><span class="shion-thought__title">Çalışıyorum…</span></div>
+  <ul class="shion-thought__names"><li class="shion-thought__name"><span class="shion-tag" data-source="CODE">CODE</span><span>şifre sıfırlama akışı</span></li><li class="shion-thought__name"><span class="shion-tag" data-source="CLAUDE">CLAUDE</span><span>Öğrenci başvuru özetleri</span></li><li class="shion-thought__name"><span class="shion-tag" data-source="CODE">CODE</span><span>İş ilanı eşleştirici: puanlama ağırlıkları</span></li><li class="shion-more">+2</li></ul>
+</div></div><div class="g-item"><div class="shion-thought tail-left" role="status">
+  <div class="shion-thought__head"><span class="shion-icon is-working" aria-hidden="true"></span><span class="shion-thought__title">Çalışıyorum…</span></div>
+  <ul class="shion-thought__names"><li class="shion-thought__name"><span class="shion-tag" data-source="CLAUDE">CLAUDE</span><span>Ürün açıklamalarını Türkçeleştirme</span></li></ul>
+</div></div></div>
+</div><details class="g-code"><summary>Şablon HTML</summary><pre>&lt;div class=&quot;shion-thought tail-right&quot; role=&quot;status&quot;&gt;
+  &lt;div class=&quot;shion-thought__head&quot;&gt;&lt;span class=&quot;shion-icon is-working&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;&lt;span class=&quot;shion-thought__title&quot;&gt;Çalışıyorum…&lt;/span&gt;&lt;/div&gt;
+  &lt;ul class=&quot;shion-thought__names&quot;&gt;&lt;li class=&quot;shion-thought__name&quot;&gt;&lt;span class=&quot;shion-tag&quot; data-source=&quot;{{source}}&quot;&gt;{{source}}&lt;/span&gt;&lt;span&gt;{{title}}&lt;/span&gt;&lt;/li&gt;&lt;li class=&quot;shion-more&quot;&gt;+{{count}}&lt;/li&gt;&lt;/ul&gt;
+&lt;/div&gt;</pre></details></section><section class="g-section"><header class="g-head"><span class="g-num">4</span><div><h2>Girdi kartı · senden bekliyor</h2><p>Shion el kaldırırken çıkar, ✕ ile kapatılana kadar kalır. Soru en fazla 6 satır. İzin isteğinde komut kod stilinde. Yığın: <code>.shion-input-stack</code> içine 2–3 kart.</p></div></header><div class="g-pair">
+  <div class="g-bg g-light"><span class="g-bglabel">açık masaüstü</span><div class="g-item"><section class="shion-input-card" role="alertdialog" aria-label="Senden bekliyor: ödeme-sayfası düzeltmesi">
+  <div class="shion-input-card__head">
+    <span class="shion-icon is-waiting" aria-hidden="true"></span><span class="shion-tag" data-source="CODE">CODE</span>
+    <h2 class="shion-input-card__title">ödeme-sayfası düzeltmesi</h2>
+    <button class="shion-input-card__close" type="button" aria-label="Kapat">✕</button>
+  </div>
+  <p class="shion-input-card__question">Ödeme sayfasındaki çift tıklama hatasını düzeltirken iki yol görüyorum: butonu istek bitene kadar kilitlemek ya da sunucu tarafında aynı siparişi tekrar işlememek. İkincisi daha güvenli ama veritabanı şemasında küçük bir değişiklik gerektiriyor. Hangisiyle ilerleyeyim? Şemayı değiştirmem için onayın gerekiyor, ayrıca test ortamını da güncellemem gerekebilir.</p>
+  <div class="shion-input-card__actions"><a class="shion-btn" href="#">Oturuma git ▸</a></div>
+</section></div><div class="g-item"><section class="shion-input-card is-permission" role="alertdialog" aria-label="Senden bekliyor: Çağrı merkezi sınıflandırıcısı">
+  <div class="shion-input-card__head">
+    <span class="shion-icon is-waiting" aria-hidden="true"></span><span class="shion-tag" data-source="CODE">CODE</span>
+    <h2 class="shion-input-card__title">Çağrı merkezi sınıflandırıcısı</h2>
+    <button class="shion-input-card__close" type="button" aria-label="Kapat">✕</button>
+  </div>
+  <p class="shion-input-card__question">Derlemeyi çalıştırıp çıktıyı kontrol etmem gerekiyor.</p><p class="shion-input-card__label">Bash izni:</p><pre class="shion-input-card__command"><code>npm run build</code></pre>
+  <div class="shion-input-card__actions"><a class="shion-btn" href="#">Oturuma git ▸</a></div>
+</section></div><div class="g-item"><div class="shion-input-stack">
+<section class="shion-input-card" role="alertdialog" aria-label="Senden bekliyor: ödeme-sayfası düzeltmesi">
+  <div class="shion-input-card__head">
+    <span class="shion-icon is-waiting" aria-hidden="true"></span><span class="shion-tag" data-source="CODE">CODE</span>
+    <h2 class="shion-input-card__title">ödeme-sayfası düzeltmesi</h2><span class="shion-stack-count">3 bekliyor</span>
+    <button class="shion-input-card__close" type="button" aria-label="Kapat">✕</button>
+  </div>
+  <p class="shion-input-card__question">Ödeme sayfasındaki çift tıklama hatasını düzeltirken iki yol görüyorum: butonu istek bitene kadar kilitlemek ya da sunucu tarafında aynı siparişi tekrar işlememek. İkincisi daha güvenli ama veritabanı şemasında küçük bir değişiklik gerektiriyor. Hangisiyle ilerleyeyim? Şemayı değiştirmem için onayın gerekiyor, ayrıca test ortamını da güncellemem gerekebilir.</p>
+  <div class="shion-input-card__actions"><a class="shion-btn" href="#">Oturuma git ▸</a></div>
+</section>
+<section class="shion-input-card" role="alertdialog" aria-label="Senden bekliyor: Güneş paneli raporu">
+  <div class="shion-input-card__head">
+    <span class="shion-icon is-waiting" aria-hidden="true"></span><span class="shion-tag" data-source="CLAUDE">CLAUDE</span>
+    <h2 class="shion-input-card__title">Güneş paneli raporu</h2>
+    <button class="shion-input-card__close" type="button" aria-label="Kapat">✕</button>
+  </div>
+  <p class="shion-input-card__question">…</p>
+  <div class="shion-input-card__actions"><a class="shion-btn" href="#">Oturuma git ▸</a></div>
+</section>
+<section class="shion-input-card" role="alertdialog" aria-label="Senden bekliyor: şifre sıfırlama">
+  <div class="shion-input-card__head">
+    <span class="shion-icon is-waiting" aria-hidden="true"></span><span class="shion-tag" data-source="CODE">CODE</span>
+    <h2 class="shion-input-card__title">şifre sıfırlama</h2>
+    <button class="shion-input-card__close" type="button" aria-label="Kapat">✕</button>
+  </div>
+  <p class="shion-input-card__question">…</p>
+  <div class="shion-input-card__actions"><a class="shion-btn" href="#">Oturuma git ▸</a></div>
+</section>
+</div></div></div>
+  <div class="g-bg g-dark"><span class="g-bglabel">koyu masaüstü</span><div class="g-item"><section class="shion-input-card" role="alertdialog" aria-label="Senden bekliyor: ödeme-sayfası düzeltmesi">
+  <div class="shion-input-card__head">
+    <span class="shion-icon is-waiting" aria-hidden="true"></span><span class="shion-tag" data-source="CODE">CODE</span>
+    <h2 class="shion-input-card__title">ödeme-sayfası düzeltmesi</h2>
+    <button class="shion-input-card__close" type="button" aria-label="Kapat">✕</button>
+  </div>
+  <p class="shion-input-card__question">Ödeme sayfasındaki çift tıklama hatasını düzeltirken iki yol görüyorum: butonu istek bitene kadar kilitlemek ya da sunucu tarafında aynı siparişi tekrar işlememek. İkincisi daha güvenli ama veritabanı şemasında küçük bir değişiklik gerektiriyor. Hangisiyle ilerleyeyim? Şemayı değiştirmem için onayın gerekiyor, ayrıca test ortamını da güncellemem gerekebilir.</p>
+  <div class="shion-input-card__actions"><a class="shion-btn" href="#">Oturuma git ▸</a></div>
+</section></div><div class="g-item"><section class="shion-input-card is-permission" role="alertdialog" aria-label="Senden bekliyor: Çağrı merkezi sınıflandırıcısı">
+  <div class="shion-input-card__head">
+    <span class="shion-icon is-waiting" aria-hidden="true"></span><span class="shion-tag" data-source="CODE">CODE</span>
+    <h2 class="shion-input-card__title">Çağrı merkezi sınıflandırıcısı</h2>
+    <button class="shion-input-card__close" type="button" aria-label="Kapat">✕</button>
+  </div>
+  <p class="shion-input-card__question">Derlemeyi çalıştırıp çıktıyı kontrol etmem gerekiyor.</p><p class="shion-input-card__label">Bash izni:</p><pre class="shion-input-card__command"><code>npm run build</code></pre>
+  <div class="shion-input-card__actions"><a class="shion-btn" href="#">Oturuma git ▸</a></div>
+</section></div><div class="g-item"><div class="shion-input-stack">
+<section class="shion-input-card" role="alertdialog" aria-label="Senden bekliyor: ödeme-sayfası düzeltmesi">
+  <div class="shion-input-card__head">
+    <span class="shion-icon is-waiting" aria-hidden="true"></span><span class="shion-tag" data-source="CODE">CODE</span>
+    <h2 class="shion-input-card__title">ödeme-sayfası düzeltmesi</h2><span class="shion-stack-count">3 bekliyor</span>
+    <button class="shion-input-card__close" type="button" aria-label="Kapat">✕</button>
+  </div>
+  <p class="shion-input-card__question">Ödeme sayfasındaki çift tıklama hatasını düzeltirken iki yol görüyorum: butonu istek bitene kadar kilitlemek ya da sunucu tarafında aynı siparişi tekrar işlememek. İkincisi daha güvenli ama veritabanı şemasında küçük bir değişiklik gerektiriyor. Hangisiyle ilerleyeyim? Şemayı değiştirmem için onayın gerekiyor, ayrıca test ortamını da güncellemem gerekebilir.</p>
+  <div class="shion-input-card__actions"><a class="shion-btn" href="#">Oturuma git ▸</a></div>
+</section>
+<section class="shion-input-card" role="alertdialog" aria-label="Senden bekliyor: Güneş paneli raporu">
+  <div class="shion-input-card__head">
+    <span class="shion-icon is-waiting" aria-hidden="true"></span><span class="shion-tag" data-source="CLAUDE">CLAUDE</span>
+    <h2 class="shion-input-card__title">Güneş paneli raporu</h2>
+    <button class="shion-input-card__close" type="button" aria-label="Kapat">✕</button>
+  </div>
+  <p class="shion-input-card__question">…</p>
+  <div class="shion-input-card__actions"><a class="shion-btn" href="#">Oturuma git ▸</a></div>
+</section>
+<section class="shion-input-card" role="alertdialog" aria-label="Senden bekliyor: şifre sıfırlama">
+  <div class="shion-input-card__head">
+    <span class="shion-icon is-waiting" aria-hidden="true"></span><span class="shion-tag" data-source="CODE">CODE</span>
+    <h2 class="shion-input-card__title">şifre sıfırlama</h2>
+    <button class="shion-input-card__close" type="button" aria-label="Kapat">✕</button>
+  </div>
+  <p class="shion-input-card__question">…</p>
+  <div class="shion-input-card__actions"><a class="shion-btn" href="#">Oturuma git ▸</a></div>
+</section>
+</div></div></div>
+</div><details class="g-code"><summary>Şablon HTML</summary><pre>&lt;section class=&quot;shion-input-card&quot; role=&quot;alertdialog&quot; aria-label=&quot;Senden bekliyor: {{title}}&quot;&gt;
+  &lt;div class=&quot;shion-input-card__head&quot;&gt;
+    &lt;span class=&quot;shion-icon is-waiting&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;&lt;span class=&quot;shion-tag&quot; data-source=&quot;{{source}}&quot;&gt;{{source}}&lt;/span&gt;
+    &lt;h2 class=&quot;shion-input-card__title&quot;&gt;{{title}}&lt;/h2&gt;
+    &lt;button class=&quot;shion-input-card__close&quot; type=&quot;button&quot; aria-label=&quot;Kapat&quot;&gt;✕&lt;/button&gt;
+  &lt;/div&gt;
+  &lt;p class=&quot;shion-input-card__question&quot;&gt;{{question}}&lt;/p&gt;
+  &lt;div class=&quot;shion-input-card__actions&quot;&gt;&lt;a class=&quot;shion-btn&quot; href=&quot;#&quot;&gt;Oturuma git ▸&lt;/a&gt;&lt;/div&gt;
+&lt;/section&gt;
+
+&lt;section class=&quot;shion-input-card is-permission&quot; role=&quot;alertdialog&quot; aria-label=&quot;Senden bekliyor: {{title}}&quot;&gt;
+  &lt;div class=&quot;shion-input-card__head&quot;&gt;
+    &lt;span class=&quot;shion-icon is-waiting&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;&lt;span class=&quot;shion-tag&quot; data-source=&quot;{{source}}&quot;&gt;{{source}}&lt;/span&gt;
+    &lt;h2 class=&quot;shion-input-card__title&quot;&gt;{{title}}&lt;/h2&gt;
+    &lt;button class=&quot;shion-input-card__close&quot; type=&quot;button&quot; aria-label=&quot;Kapat&quot;&gt;✕&lt;/button&gt;
+  &lt;/div&gt;
+  &lt;p class=&quot;shion-input-card__label&quot;&gt;Bash izni:&lt;/p&gt;&lt;pre class=&quot;shion-input-card__command&quot;&gt;&lt;code&gt;{{command}}&lt;/code&gt;&lt;/pre&gt;
+  &lt;div class=&quot;shion-input-card__actions&quot;&gt;&lt;a class=&quot;shion-btn&quot; href=&quot;#&quot;&gt;Oturuma git ▸&lt;/a&gt;&lt;/div&gt;
+&lt;/section&gt;</pre></details></section><section class="g-section"><header class="g-head"><span class="g-num">5</span><div><h2>Oturum listesi paneli</h2><p>Shion’a tıklayınca. Gruplar yazıyla; her durumun rengi ve şekli farklı ikonu var: ünlem · kum saati · tik · çarpı (hatayla biten) · z (boşta). Satır üzerine gelince sarı sol çizgi + mor zemin (örnekte “şifre sıfırlama akışı”).</p></div></header><div class="g-pair">
+  <div class="g-bg g-light"><span class="g-bglabel">açık masaüstü</span><div class="g-item"><nav class="shion-list" aria-label="Claude oturumları">
+  <header class="shion-list__header"><h2 class="shion-list__heading">Oturumlar</h2><span class="shion-list__total">7 oturum</span></header>
+  <div class="shion-list__body"><section class="shion-list__group is-waiting">
+    <h3 class="shion-list__group-title"><span class="shion-icon is-waiting" aria-hidden="true"></span><span class="shion-list__group-label">Senden bekliyor</span><span class="shion-list__group-count">2</span></h3>
+    <ul class="shion-list__rows"><li><a class="shion-list__row" href="#"><span class="shion-icon is-waiting" aria-hidden="true"></span><span class="shion-tag" data-source="CODE">CODE</span><span class="shion-list__name">ödeme-sayfası düzeltmesi</span><time class="shion-list__time">şimdi</time></a></li><li><a class="shion-list__row" href="#"><span class="shion-icon is-waiting" aria-hidden="true"></span><span class="shion-tag" data-source="CLAUDE">CLAUDE</span><span class="shion-list__name">Güneş paneli raporu çıkışı</span><time class="shion-list__time">2 dk önce</time></a></li></ul>
+  </section><section class="shion-list__group is-working">
+    <h3 class="shion-list__group-title"><span class="shion-icon is-working" aria-hidden="true"></span><span class="shion-list__group-label">Çalışıyor</span><span class="shion-list__group-count">2</span></h3>
+    <ul class="shion-list__rows"><li><a class="shion-list__row is-hover" href="#"><span class="shion-icon is-working" aria-hidden="true"></span><span class="shion-tag" data-source="CODE">CODE</span><span class="shion-list__name">şifre sıfırlama akışı</span><time class="shion-list__time">şimdi</time></a></li><li><a class="shion-list__row" href="#"><span class="shion-icon is-working" aria-hidden="true"></span><span class="shion-tag" data-source="CLAUDE">CLAUDE</span><span class="shion-list__name">Öğrenci başvuru özetleri</span><time class="shion-list__time">1 dk önce</time></a></li></ul>
+  </section><section class="shion-list__group is-done">
+    <h3 class="shion-list__group-title"><span class="shion-icon is-done" aria-hidden="true"></span><span class="shion-list__group-label">Bitti</span><span class="shion-list__group-count">2</span></h3>
+    <ul class="shion-list__rows"><li><a class="shion-list__row" href="#"><span class="shion-icon is-done" aria-hidden="true"></span><span class="shion-tag" data-source="CODE">CODE</span><span class="shion-list__name">ölçüm-göstergesi-güncellemesi</span><time class="shion-list__time">5 dk önce</time></a></li><li><a class="shion-list__row" href="#"><span class="shion-icon is-error" aria-hidden="true"></span><span class="shion-tag" data-source="CODE">CODE</span><span class="shion-list__name">veri-göçü: müşteri şeması</span><time class="shion-list__time">8 dk önce</time></a></li></ul>
+  </section><section class="shion-list__group is-idle">
+    <h3 class="shion-list__group-title"><span class="shion-icon is-idle" aria-hidden="true"></span><span class="shion-list__group-label">Boşta</span><span class="shion-list__group-count">1</span></h3>
+    <ul class="shion-list__rows"><li><a class="shion-list__row" href="#"><span class="shion-icon is-idle" aria-hidden="true"></span><span class="shion-tag" data-source="CLAUDE">CLAUDE</span><span class="shion-list__name">Çağrı merkezi şikâyetleri</span><time class="shion-list__time">1 sa önce</time></a></li></ul>
+  </section></div>
+  <div class="shion-list__empty"><span class="shion-icon is-idle" aria-hidden="true"></span><p>Şu an takip ettiğim oturum yok</p><p class="shion-list__empty-hint">Yeni bir Claude oturumu açtığında burada görünürüm.</p></div>
+</nav></div><div class="g-item"><nav class="shion-list" aria-label="Claude oturumları">
+  <header class="shion-list__header"><h2 class="shion-list__heading">Oturumlar</h2><span class="shion-list__total">12 oturum</span></header>
+  <div class="shion-list__body"><section class="shion-list__group is-waiting">
+    <h3 class="shion-list__group-title"><span class="shion-icon is-waiting" aria-hidden="true"></span><span class="shion-list__group-label">Senden bekliyor</span><span class="shion-list__group-count">1</span></h3>
+    <ul class="shion-list__rows"><li><a class="shion-list__row" href="#"><span class="shion-icon is-waiting" aria-hidden="true"></span><span class="shion-tag" data-source="CODE">CODE</span><span class="shion-list__name">İş ilanı eşleştirici</span><time class="shion-list__time">şimdi</time></a></li></ul>
+  </section><section class="shion-list__group is-working">
+    <h3 class="shion-list__group-title"><span class="shion-icon is-working" aria-hidden="true"></span><span class="shion-list__group-label">Çalışıyor</span><span class="shion-list__group-count">5</span></h3>
+    <ul class="shion-list__rows"><li><a class="shion-list__row" href="#"><span class="shion-icon is-working" aria-hidden="true"></span><span class="shion-tag" data-source="CODE">CODE</span><span class="shion-list__name">Ürün açıklamaları çevirisi</span><time class="shion-list__time">1 dk önce</time></a></li><li><a class="shion-list__row" href="#"><span class="shion-icon is-working" aria-hidden="true"></span><span class="shion-tag" data-source="CLAUDE">CLAUDE</span><span class="shion-list__name">Şirket içi eğitim müfredatı</span><time class="shion-list__time">2 dk önce</time></a></li><li><a class="shion-list__row" href="#"><span class="shion-icon is-working" aria-hidden="true"></span><span class="shion-tag" data-source="CODE">CODE</span><span class="shion-list__name">Günlük AI özeti</span><time class="shion-list__time">3 dk önce</time></a></li><li><a class="shion-list__row" href="#"><span class="shion-icon is-working" aria-hidden="true"></span><span class="shion-tag" data-source="CLAUDE">CLAUDE</span><span class="shion-list__name">Kütüphane uygulaması: 3B raf</span><time class="shion-list__time">4 dk önce</time></a></li><li><a class="shion-list__row" href="#"><span class="shion-icon is-working" aria-hidden="true"></span><span class="shion-tag" data-source="CODE">CODE</span><span class="shion-list__name">Ödeme webhook testleri</span><time class="shion-list__time">5 dk önce</time></a></li></ul>
+  </section><section class="shion-list__group is-done">
+    <h3 class="shion-list__group-title"><span class="shion-icon is-done" aria-hidden="true"></span><span class="shion-list__group-label">Bitti</span><span class="shion-list__group-count">4</span></h3>
+    <ul class="shion-list__rows"><li><a class="shion-list__row" href="#"><span class="shion-icon is-done" aria-hidden="true"></span><span class="shion-tag" data-source="CLAUDE">CLAUDE</span><span class="shion-list__name">Podcast bölüm notları</span><time class="shion-list__time">7 dk önce</time></a></li><li><a class="shion-list__row" href="#"><span class="shion-icon is-done" aria-hidden="true"></span><span class="shion-tag" data-source="CODE">CODE</span><span class="shion-list__name">Müşteri e-posta taslakları</span><time class="shion-list__time">14 dk önce</time></a></li><li><a class="shion-list__row" href="#"><span class="shion-icon is-done" aria-hidden="true"></span><span class="shion-tag" data-source="CLAUDE">CLAUDE</span><span class="shion-list__name">Görsel üretim kuyruğu</span><time class="shion-list__time">21 dk önce</time></a></li><li><a class="shion-list__row" href="#"><span class="shion-icon is-done" aria-hidden="true"></span><span class="shion-tag" data-source="CODE">CODE</span><span class="shion-list__name">Öğrenci geri bildirimleri</span><time class="shion-list__time">28 dk önce</time></a></li></ul>
+  </section><section class="shion-list__group is-idle">
+    <h3 class="shion-list__group-title"><span class="shion-icon is-idle" aria-hidden="true"></span><span class="shion-list__group-label">Boşta</span><span class="shion-list__group-count">2</span></h3>
+    <ul class="shion-list__rows"><li><a class="shion-list__row" href="#"><span class="shion-icon is-idle" aria-hidden="true"></span><span class="shion-tag" data-source="CLAUDE">CLAUDE</span><span class="shion-list__name">Çalışma takvimi düzenleyici</span><time class="shion-list__time">dün</time></a></li><li><a class="shion-list__row" href="#"><span class="shion-icon is-idle" aria-hidden="true"></span><span class="shion-tag" data-source="CLAUDE">CLAUDE</span><span class="shion-list__name">Gösterge paneli göçü</span><time class="shion-list__time">dün</time></a></li></ul>
+  </section></div>
+  <div class="shion-list__empty"><span class="shion-icon is-idle" aria-hidden="true"></span><p>Şu an takip ettiğim oturum yok</p><p class="shion-list__empty-hint">Yeni bir Claude oturumu açtığında burada görünürüm.</p></div>
+</nav></div><div class="g-item"><nav class="shion-list is-empty" aria-label="Claude oturumları">
+  <header class="shion-list__header"><h2 class="shion-list__heading">Oturumlar</h2><span class="shion-list__total">0</span></header>
+  <div class="shion-list__body"></div>
+  <div class="shion-list__empty"><span class="shion-icon is-idle" aria-hidden="true"></span><p>Şu an takip ettiğim oturum yok</p><p class="shion-list__empty-hint">Yeni bir Claude oturumu açtığında burada görünürüm.</p></div>
+</nav></div></div>
+  <div class="g-bg g-dark"><span class="g-bglabel">koyu masaüstü</span><div class="g-item"><nav class="shion-list" aria-label="Claude oturumları">
+  <header class="shion-list__header"><h2 class="shion-list__heading">Oturumlar</h2><span class="shion-list__total">7 oturum</span></header>
+  <div class="shion-list__body"><section class="shion-list__group is-waiting">
+    <h3 class="shion-list__group-title"><span class="shion-icon is-waiting" aria-hidden="true"></span><span class="shion-list__group-label">Senden bekliyor</span><span class="shion-list__group-count">2</span></h3>
+    <ul class="shion-list__rows"><li><a class="shion-list__row" href="#"><span class="shion-icon is-waiting" aria-hidden="true"></span><span class="shion-tag" data-source="CODE">CODE</span><span class="shion-list__name">ödeme-sayfası düzeltmesi</span><time class="shion-list__time">şimdi</time></a></li><li><a class="shion-list__row" href="#"><span class="shion-icon is-waiting" aria-hidden="true"></span><span class="shion-tag" data-source="CLAUDE">CLAUDE</span><span class="shion-list__name">Güneş paneli raporu çıkışı</span><time class="shion-list__time">2 dk önce</time></a></li></ul>
+  </section><section class="shion-list__group is-working">
+    <h3 class="shion-list__group-title"><span class="shion-icon is-working" aria-hidden="true"></span><span class="shion-list__group-label">Çalışıyor</span><span class="shion-list__group-count">2</span></h3>
+    <ul class="shion-list__rows"><li><a class="shion-list__row is-hover" href="#"><span class="shion-icon is-working" aria-hidden="true"></span><span class="shion-tag" data-source="CODE">CODE</span><span class="shion-list__name">şifre sıfırlama akışı</span><time class="shion-list__time">şimdi</time></a></li><li><a class="shion-list__row" href="#"><span class="shion-icon is-working" aria-hidden="true"></span><span class="shion-tag" data-source="CLAUDE">CLAUDE</span><span class="shion-list__name">Öğrenci başvuru özetleri</span><time class="shion-list__time">1 dk önce</time></a></li></ul>
+  </section><section class="shion-list__group is-done">
+    <h3 class="shion-list__group-title"><span class="shion-icon is-done" aria-hidden="true"></span><span class="shion-list__group-label">Bitti</span><span class="shion-list__group-count">2</span></h3>
+    <ul class="shion-list__rows"><li><a class="shion-list__row" href="#"><span class="shion-icon is-done" aria-hidden="true"></span><span class="shion-tag" data-source="CODE">CODE</span><span class="shion-list__name">ölçüm-göstergesi-güncellemesi</span><time class="shion-list__time">5 dk önce</time></a></li><li><a class="shion-list__row" href="#"><span class="shion-icon is-error" aria-hidden="true"></span><span class="shion-tag" data-source="CODE">CODE</span><span class="shion-list__name">veri-göçü: müşteri şeması</span><time class="shion-list__time">8 dk önce</time></a></li></ul>
+  </section><section class="shion-list__group is-idle">
+    <h3 class="shion-list__group-title"><span class="shion-icon is-idle" aria-hidden="true"></span><span class="shion-list__group-label">Boşta</span><span class="shion-list__group-count">1</span></h3>
+    <ul class="shion-list__rows"><li><a class="shion-list__row" href="#"><span class="shion-icon is-idle" aria-hidden="true"></span><span class="shion-tag" data-source="CLAUDE">CLAUDE</span><span class="shion-list__name">Çağrı merkezi şikâyetleri</span><time class="shion-list__time">1 sa önce</time></a></li></ul>
+  </section></div>
+  <div class="shion-list__empty"><span class="shion-icon is-idle" aria-hidden="true"></span><p>Şu an takip ettiğim oturum yok</p><p class="shion-list__empty-hint">Yeni bir Claude oturumu açtığında burada görünürüm.</p></div>
+</nav></div><div class="g-item"><nav class="shion-list" aria-label="Claude oturumları">
+  <header class="shion-list__header"><h2 class="shion-list__heading">Oturumlar</h2><span class="shion-list__total">12 oturum</span></header>
+  <div class="shion-list__body"><section class="shion-list__group is-waiting">
+    <h3 class="shion-list__group-title"><span class="shion-icon is-waiting" aria-hidden="true"></span><span class="shion-list__group-label">Senden bekliyor</span><span class="shion-list__group-count">1</span></h3>
+    <ul class="shion-list__rows"><li><a class="shion-list__row" href="#"><span class="shion-icon is-waiting" aria-hidden="true"></span><span class="shion-tag" data-source="CODE">CODE</span><span class="shion-list__name">İş ilanı eşleştirici</span><time class="shion-list__time">şimdi</time></a></li></ul>
+  </section><section class="shion-list__group is-working">
+    <h3 class="shion-list__group-title"><span class="shion-icon is-working" aria-hidden="true"></span><span class="shion-list__group-label">Çalışıyor</span><span class="shion-list__group-count">5</span></h3>
+    <ul class="shion-list__rows"><li><a class="shion-list__row" href="#"><span class="shion-icon is-working" aria-hidden="true"></span><span class="shion-tag" data-source="CODE">CODE</span><span class="shion-list__name">Ürün açıklamaları çevirisi</span><time class="shion-list__time">1 dk önce</time></a></li><li><a class="shion-list__row" href="#"><span class="shion-icon is-working" aria-hidden="true"></span><span class="shion-tag" data-source="CLAUDE">CLAUDE</span><span class="shion-list__name">Şirket içi eğitim müfredatı</span><time class="shion-list__time">2 dk önce</time></a></li><li><a class="shion-list__row" href="#"><span class="shion-icon is-working" aria-hidden="true"></span><span class="shion-tag" data-source="CODE">CODE</span><span class="shion-list__name">Günlük AI özeti</span><time class="shion-list__time">3 dk önce</time></a></li><li><a class="shion-list__row" href="#"><span class="shion-icon is-working" aria-hidden="true"></span><span class="shion-tag" data-source="CLAUDE">CLAUDE</span><span class="shion-list__name">Kütüphane uygulaması: 3B raf</span><time class="shion-list__time">4 dk önce</time></a></li><li><a class="shion-list__row" href="#"><span class="shion-icon is-working" aria-hidden="true"></span><span class="shion-tag" data-source="CODE">CODE</span><span class="shion-list__name">Ödeme webhook testleri</span><time class="shion-list__time">5 dk önce</time></a></li></ul>
+  </section><section class="shion-list__group is-done">
+    <h3 class="shion-list__group-title"><span class="shion-icon is-done" aria-hidden="true"></span><span class="shion-list__group-label">Bitti</span><span class="shion-list__group-count">4</span></h3>
+    <ul class="shion-list__rows"><li><a class="shion-list__row" href="#"><span class="shion-icon is-done" aria-hidden="true"></span><span class="shion-tag" data-source="CLAUDE">CLAUDE</span><span class="shion-list__name">Podcast bölüm notları</span><time class="shion-list__time">7 dk önce</time></a></li><li><a class="shion-list__row" href="#"><span class="shion-icon is-done" aria-hidden="true"></span><span class="shion-tag" data-source="CODE">CODE</span><span class="shion-list__name">Müşteri e-posta taslakları</span><time class="shion-list__time">14 dk önce</time></a></li><li><a class="shion-list__row" href="#"><span class="shion-icon is-done" aria-hidden="true"></span><span class="shion-tag" data-source="CLAUDE">CLAUDE</span><span class="shion-list__name">Görsel üretim kuyruğu</span><time class="shion-list__time">21 dk önce</time></a></li><li><a class="shion-list__row" href="#"><span class="shion-icon is-done" aria-hidden="true"></span><span class="shion-tag" data-source="CODE">CODE</span><span class="shion-list__name">Öğrenci geri bildirimleri</span><time class="shion-list__time">28 dk önce</time></a></li></ul>
+  </section><section class="shion-list__group is-idle">
+    <h3 class="shion-list__group-title"><span class="shion-icon is-idle" aria-hidden="true"></span><span class="shion-list__group-label">Boşta</span><span class="shion-list__group-count">2</span></h3>
+    <ul class="shion-list__rows"><li><a class="shion-list__row" href="#"><span class="shion-icon is-idle" aria-hidden="true"></span><span class="shion-tag" data-source="CLAUDE">CLAUDE</span><span class="shion-list__name">Çalışma takvimi düzenleyici</span><time class="shion-list__time">dün</time></a></li><li><a class="shion-list__row" href="#"><span class="shion-icon is-idle" aria-hidden="true"></span><span class="shion-tag" data-source="CLAUDE">CLAUDE</span><span class="shion-list__name">Gösterge paneli göçü</span><time class="shion-list__time">dün</time></a></li></ul>
+  </section></div>
+  <div class="shion-list__empty"><span class="shion-icon is-idle" aria-hidden="true"></span><p>Şu an takip ettiğim oturum yok</p><p class="shion-list__empty-hint">Yeni bir Claude oturumu açtığında burada görünürüm.</p></div>
+</nav></div><div class="g-item"><nav class="shion-list is-empty" aria-label="Claude oturumları">
+  <header class="shion-list__header"><h2 class="shion-list__heading">Oturumlar</h2><span class="shion-list__total">0</span></header>
+  <div class="shion-list__body"></div>
+  <div class="shion-list__empty"><span class="shion-icon is-idle" aria-hidden="true"></span><p>Şu an takip ettiğim oturum yok</p><p class="shion-list__empty-hint">Yeni bir Claude oturumu açtığında burada görünürüm.</p></div>
+</nav></div></div>
+</div><details class="g-code"><summary>Şablon HTML</summary><pre>&lt;li&gt;&lt;a class=&quot;shion-list__row&quot; href=&quot;#&quot;&gt;&lt;span class=&quot;shion-icon is-waiting&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;&lt;span class=&quot;shion-tag&quot; data-source=&quot;{{source}}&quot;&gt;{{source}}&lt;/span&gt;&lt;span class=&quot;shion-list__name&quot;&gt;{{title}}&lt;/span&gt;&lt;time class=&quot;shion-list__time&quot;&gt;{{time}}&lt;/time&gt;&lt;/a&gt;&lt;/li&gt;</pre></details></section>
+</main>
+</body>
+</html>
