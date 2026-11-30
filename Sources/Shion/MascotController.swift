@@ -174,6 +174,15 @@ final class MascotController: NSObject {
         actionPanel.onAction = { [weak self] action, id in self?.handleAction(action, id) }
         NotificationCenter.default.addObserver(self, selector: #selector(screensChanged),
                                                name: NSApplication.didChangeScreenParametersNotification, object: nil)
+        // Re-assert the windows on every Space switch so Shion also shows over full-screen apps.
+        NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(spaceChanged),
+                                                          name: NSWorkspace.activeSpaceDidChangeNotification, object: nil)
+    }
+
+    @objc private func spaceChanged() {
+        guard !hiddenByUser else { return }
+        panel.orderFrontRegardless()
+        for p in [infoPanel, actionPanel] where p.isVisible { p.panel.orderFrontRegardless() }
     }
 
     // MARK: Setup

@@ -55,6 +55,12 @@ final class SessionStore: ObservableObject {
     private var lastStopID: String?
     /// Consecutive scans without the Stop button for `lastStopID`.
     private var stopMissing = 0
+    /// When the Stop button of `lastStopID` was last seen.
+    private var stopLastSeen = Date.distantPast
+    /// Sessions whose sidebar entry has said "Running" since they last finished. Only for those
+    /// does a later "Unread" label mean the reply finished: Design and some Cowork sessions keep
+    /// an old "Unread" label the whole time they work.
+    private var sawRunning = Set<String>()
     /// Sessions a notification banner already finished while Claude's window still shows
     /// a stale "running" UI (background windows update late). Ignored until the UI catches up.
     private var staleRunning = Set<String>()
@@ -197,6 +203,7 @@ final class SessionStore: ObservableObject {
             switch item.status {
             case .running:
                 if staleRunning.contains(id) { continue }
+                sawRunning.insert(id)
                 ensureDesktop(id, item.title)
                 set(id, .working)
             case .awaiting:
@@ -210,7 +217,8 @@ final class SessionStore: ObservableObject {
                 // The open chat's sidebar label can lag behind its Stop button.
                 if snap.stopVisible && id == curID { continue }
                 guard let s = existing else { continue }
-                if s.state == .working || (s.state == .needsInput && item.status == .unread) {
+                let finished = sawRunning.remove(id) != nil
+                if (s.state == .working && finished) || (s.state == .needsInput && item.status == .unread) {
                     set(id, .done)
                 } else if s.state == .needsInput {
                     set(id, .idle)
@@ -231,6 +239,7 @@ final class SessionStore: ObservableObject {
             // Still the old UI state from before the banner: ignore.
         } else if snap.stopVisible {
             stopMissing = 0
+            stopLastSeen = now
             if let prev = lastStopID, prev != curID, prev == Self.currentChatID {
                 sessions[prev] = nil  // untitled placeholder that has since been named
                 changed()
@@ -245,7 +254,7 @@ final class SessionStore: ObservableObject {
             } else if prev == curID {
                 // The Stop button flickers during tool steps; require it gone for a few scans.
                 stopMissing += 1
-                if stopMissing >= 3 {
+                if stopMissing >= 3 && now.timeIntervalSince(stopLastSeen) > 8 {
                     // A session waiting on the user stays that way; Claude asking a question also ends its turn.
                     if sessions[prev]?.state == .working { set(prev, .done) }
                     lastStopID = nil
@@ -333,9 +342,16 @@ final class SessionStore: ObservableObject {
         // Claude ends every finished reply with "Claude is waiting for your input": that means done,
         // your turn. Only explicit permission requests count as needing input.
         let text = body.lowercased()
-        let wantsInput = ["permission", "approve", "allow", "izin", "onay"].contains { text.contains($0) }
+        let wantsInput = ["needs your input", "permission", "approve", "allow", "izin", "onay"].contains { text.contains($0) }
         if sessions[id]?.state == .working || id == lastStopID { staleRunning.insert(id) }
         sessions[id]?.lastSeen = Date()
+        sawRunning.remove(id)
+        if id == lastStopID { lastStopID = nil }
+        // A guess from the window may already have marked it done (and been seen): Claude's own
+        // banner is authoritative, so announce it unless that guess was just announced.
+        if let s = sessions[id], s.state == .done, s.acknowledged || Date().timeIntervalSince(s.updated) > 10 {
+            sessions[id]?.state = .idle
+        }
         fromBanner = true
         defer { fromBanner = false }
         if wantsInput {
