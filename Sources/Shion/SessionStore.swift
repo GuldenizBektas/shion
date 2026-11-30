@@ -179,6 +179,10 @@ final class SessionStore: ObservableObject {
             return
         }
 
+        // In the background Claude exposes no web content at all: we're blind, so change nothing.
+        // (Notification banners still report finishes meanwhile.)
+        if items.isEmpty && snap.currentTitle == nil && !snap.stopVisible { return }
+
         let firstScan = !desktopPrimed
         desktopPrimed = true
         let curID = snap.currentTitle.map { "desk:" + $0 } ?? Self.currentChatID
@@ -326,9 +330,10 @@ final class SessionStore: ObservableObject {
             ensureDesktop(id, "Claude")
         }
 
-        let text = (title + " " + body).lowercased()
-        let wantsInput = ["waiting", "input", "permission", "approve", "needs your", "question",
-                          "bekliyor", "izin", "onay", "soru"].contains { text.contains($0) }
+        // Claude ends every finished reply with "Claude is waiting for your input": that means done,
+        // your turn. Only explicit permission requests count as needing input.
+        let text = body.lowercased()
+        let wantsInput = ["permission", "approve", "allow", "izin", "onay"].contains { text.contains($0) }
         if sessions[id]?.state == .working || id == lastStopID { staleRunning.insert(id) }
         sessions[id]?.lastSeen = Date()
         fromBanner = true
