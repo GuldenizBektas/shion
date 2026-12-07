@@ -177,10 +177,30 @@ final class MascotController: NSObject {
         // Re-assert the windows on every Space switch so Shion also shows over full-screen apps.
         NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(spaceChanged),
                                                           name: NSWorkspace.activeSpaceDidChangeNotification, object: nil)
+        NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(spaceChanged),
+                                                          name: NSWorkspace.didWakeNotification, object: nil)
+        NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(spaceChanged),
+                                                          name: NSWorkspace.screensDidWakeNotification, object: nil)
+        // Space notifications aren't always delivered (sleep, full-screen transitions): check regularly too.
+        Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { [weak self] _ in
+            guard let self, !self.hiddenByUser, !self.panel.isOnActiveSpace || !self.panel.isVisible else { return }
+            DebugLog.write("MASCOT re-front (onActiveSpace=\(self.panel.isOnActiveSpace) visible=\(self.panel.isVisible))")
+            self.spaceChanged()
+        }
+        // mouseExited gets lost when the window slides out from under the cursor (or on Space
+        // switches), leaving Shion stuck in her hover pose. Verify against the real cursor.
+        Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in
+            guard let self, self.hovering, !self.dragging else { return }
+            if !NSMouseInRect(NSEvent.mouseLocation, self.panel.frame, false) {
+                self.hovering = false
+                self.refresh()
+            }
+        }
     }
 
     @objc private func spaceChanged() {
         guard !hiddenByUser else { return }
+        panel.collectionBehavior = [.canJoinAllSpaces, .stationary, .fullScreenAuxiliary, .ignoresCycle]
         panel.orderFrontRegardless()
         for p in [infoPanel, actionPanel] where p.isVisible { p.panel.orderFrontRegardless() }
     }
@@ -285,7 +305,8 @@ final class MascotController: NSObject {
             // Keep the busy animation even under the cursor; hovering just slides it out a bit.
             svg = "working"; out = hovering
         } else if hovering {
-            svg = "peek"; out = true
+            // Nothing running: she says hi.
+            svg = "done"; out = true
         } else {
             svg = "peek"; out = false
         }
